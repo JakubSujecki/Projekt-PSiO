@@ -1,5 +1,5 @@
 #include "mage.h"
 
-Mage::Mage() : Unit() {}
-Mage::Mage(const std::string& name, int hp) : Unit(name, hp) {}
+Mage::Mage() : Unit(70, 24,2) {}
+Mage::Mage(int hp,int damage,int range) : Unit(hp,damage,range) {}
 Mage::~Mage() {}

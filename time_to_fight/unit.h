@@ -8,12 +8,26 @@
 
 class Unit : public sf::Sprite {
 protected:
-    std::string name;
     int hp;
+    int damage;
+    int range;
 public:
     Unit();
-    Unit(const std::string& name, int hp);
+    Unit(int hp,int damage,int range);
     virtual ~Unit();
+
+    int getHp() const;
+    void setHp(int newHp);
+
+    int getDamage() const;
+    void setDamage(int newDamage);
+
+    int getRange() const;
+    void setRange(int newRange);
+
+    virtual void attack(Unit& target);
+
+    bool isDead() const;
 };
 
 #endif // UNIT_H

@@ -1,5 +1,5 @@
 #include "Enemy.h"
 
-Enemy::Enemy() : Unit() {}
-Enemy::Enemy(const std::string& name, int hp) : Unit(name, hp) {}
+Enemy::Enemy() : Unit(100, 10,1) {}
+Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {}
 Enemy::~Enemy() {}

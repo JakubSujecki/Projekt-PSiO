@@ -4,7 +4,7 @@
 class Archer : public Unit {
 public:
     Archer();
-    Archer(const std::string& name, int hp);
+    Archer(int hp,int damage,int range);
     ~Archer();
 };
 #endif // ARCHER_H

@@ -4,7 +4,7 @@
 class Mage : public Unit {
 public:
     Mage();
-    Mage(const std::string& name, int hp);
+    Mage(int hp,int damage,int range);
     ~Mage();
 };
 

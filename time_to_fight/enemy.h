@@ -4,7 +4,7 @@
 class Enemy : public Unit {
 public:
     Enemy();
-    Enemy(const std::string& name, int hp);
+    Enemy(int hp,int damage,int range);
     ~Enemy();
 };
 

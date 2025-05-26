@@ -4,7 +4,7 @@
 class Knight : public Unit {
 public:
     Knight();
-    Knight(const std::string& name, int hp);
+    Knight(int hp,int damage,int range);
     ~Knight();
 };
 
