@@ -1,3 +1,5 @@
-#include "archer.h"
+#include "Archer.h"
 
-Archer::Archer() {}
+Archer::Archer() : Unit() {}
+Archer::Archer(const std::string& name, int hp) : Unit(name, hp) {}
+Archer::~Archer() {}
