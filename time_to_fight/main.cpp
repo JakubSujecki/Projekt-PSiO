@@ -1,9 +1,12 @@
 #include <iostream>
-
+#include <SFML/Window.hpp>
+#include <SFML/Graphics.hpp>
+#include "game.h"
 using namespace std;
 
 int main()
 {
-    cout << "Hello World!" << endl;
+    Game game;
+    game.run();
     return 0;
 }
