@@ -39,6 +39,10 @@ private:
     void drawMapAndDifficultyMenu();
     void handleMapAndDifficultyEvents(const sf::Event& event);
 
+    sf::Texture menuBackgroundTexture;
+    sf::Sprite menuBackgroundSprite;
+    sf::Text gameTitleText;
+
 public:
     Game();
     void run();

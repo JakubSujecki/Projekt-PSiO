@@ -7,12 +7,12 @@
 class Button {
     sf::RectangleShape shape;
     sf::Text text;
-    static sf::Font font;
     sf::Color baseColor;
     sf::Color hoverColor;
 
 public:
     Button(const std::string& label, sf::Vector2f size, sf::Vector2f position);
+    static sf::Font font;
 
     void draw(sf::RenderWindow& window);
     void update(const sf::RenderWindow& window);

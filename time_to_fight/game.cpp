@@ -1,4 +1,5 @@
 #include "game.h"
+#include "iostream"
 //#include <SFML/Graphics.hpp>
 //#include <SFML/Window.hpp>
 
@@ -6,10 +7,21 @@ Game::Game()
     :window(sf::VideoMode(800, 600), "Time to fight"),
     mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350))
 {
+    if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {
+        std::cout << "Nie można załadować tła menu!" << std::endl;
+    }
+    menuBackgroundSprite.setTexture(menuBackgroundTexture);
+
+    gameTitleText.setFont(Button::font);
+    gameTitleText.setString("Time to Fight");
+    gameTitleText.setCharacterSize(64);
+    gameTitleText.setFillColor(sf::Color::Black);
+    sf::FloatRect titleRect = gameTitleText.getLocalBounds();
+    gameTitleText.setOrigin(titleRect.left + titleRect.width / 2, titleRect.top + titleRect.height / 2);
+    gameTitleText.setPosition(400, 80);
 
     aktualna_mapa="mapa1.txt";
     map.loadMap(aktualna_mapa);
-    //map.loadMap("mapa1.txt");
     createMainMenu();
     createMapAndDifficultyMenu();
 }
@@ -28,7 +40,6 @@ Game::Game()
                     handleMapAndDifficultyEvents(event);
                     break;
                 case MenuState::InGame:
-                    // obsługa gry
                     break;
                 }
             }
@@ -62,6 +73,8 @@ Game::Game()
         menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(300, 360));
     }
     void Game::drawMainMenu() {
+        window.draw(menuBackgroundSprite);
+        window.draw(gameTitleText);
         for (auto& btn : menuButtons)
             btn.draw(window);
     }
@@ -90,6 +103,8 @@ Game::Game()
         selectedDifficulty = 0;
     }
     void Game::drawMapAndDifficultyMenu() {
+        window.draw(menuBackgroundSprite);
+        window.draw(gameTitleText);
         for (size_t i = 0; i < mapButtons.size(); ++i) {
             if (i == selectedMap)
                 mapButtons[i].setSelected(true);
