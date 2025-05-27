@@ -1,10 +1,8 @@
 #ifndef UNIT_H
 #define UNIT_H
 #pragma once
-
-#pragma once
 #include <SFML/Graphics.hpp>
-#include <string>
+
 
 class Unit : public sf::Sprite {
 protected:
