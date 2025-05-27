@@ -3,7 +3,9 @@
 //#include <SFML/Window.hpp>
 
 Game::Game()
-    :window(sf::VideoMode(800, 600), "Time to fight"){}
+    :window(sf::VideoMode(800, 600), "Time to fight"){
+    map.loadMap("mapa1.txt");
+}
     void Game::run(){
     while (window.isOpen()) {
         sf::Event event;
@@ -12,6 +14,7 @@ Game::Game()
                 window.close();
         }
         window.clear(sf::Color::Black);
+        map.draw(window);
         window.display();
     }
     }
