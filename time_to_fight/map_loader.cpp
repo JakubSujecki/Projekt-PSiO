@@ -5,6 +5,8 @@
 Map_Loader::Map_Loader() {}
 void Map_Loader::loadMap(const std::string& nazwa)
 {
+    tilemap.clear();
+    mapa.clear();
     std::ifstream file(nazwa);
     if(!file.is_open())
     {
@@ -16,7 +18,7 @@ void Map_Loader::loadMap(const std::string& nazwa)
     {
         mapa.push_back(line);
     }
-    if(!tileset.loadFromFile("tileset_map1.png"))
+    if(!tileset.loadFromFile("tileset_map.png"))
     {
         std::cerr<<"Nie mozna zaladowac tilesetu!";
         return;
@@ -55,6 +57,10 @@ void Map_Loader::loadMap(const std::string& nazwa)
             case 'Z': {position=198; break;}
             case 'd': {position=231; break;}
             case 'J': {position=264; break;}
+            case 'C': {position=297; break;}
+            case 'G': {position=330; break;}
+            case 'B': {position=363; break;}
+            case 'b': {position=396; break;}
             default: {
                 continue;}
         }
