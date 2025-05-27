@@ -3,48 +3,56 @@
 //#include <SFML/Window.hpp>
 
 Game::Game()
-    :window(sf::VideoMode(800, 600), "Time to fight"){
+    :window(sf::VideoMode(800, 600), "Time to fight"),
+    mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350))
+{
+
     aktualna_mapa="mapa1.txt";
     map.loadMap(aktualna_mapa);
     //map.loadMap("mapa1.txt");
     createMainMenu();
+    createMapAndDifficultyMenu();
 }
     void Game::run(){
-    while (window.isOpen()) {
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
+        while (window.isOpen()) {
+            sf::Event event;
+            while (window.pollEvent(event)) {
+                if (event.type == sf::Event::Closed)
+                    window.close();
 
-        if(event.type==sf::Event::KeyPressed){
-            switch(event.key.code)
-            {
-            case sf::Keyboard::Num1:
-            {
-                change_map("mapa1.txt"); break;
+                switch (menuState) {
+                case MenuState::MainMenu:
+                    handleMenuEvents(event);
+                    break;
+                case MenuState::MapAndDifficultySelect:
+                    handleMapAndDifficultyEvents(event);
+                    break;
+                case MenuState::InGame:
+                    // obsługa gry
+                    break;
+                }
             }
-            case sf::Keyboard::Num2:
-            {
-                change_map("mapa2.txt"); break;
+            window.clear(sf::Color::Black);
+            switch (menuState) {
+            case MenuState::MainMenu:
+                for (auto& btn : menuButtons)
+                    btn.update(window);
+                drawMainMenu();
+                break;
+            case MenuState::MapAndDifficultySelect:
+                for (auto& btn : mapButtons)
+                    btn.update(window);
+                for (auto& btn : difficultyButtons)
+                    btn.update(window);
+                startGameButton.update(window);
+                drawMapAndDifficultyMenu();
+                break;
+            case MenuState::InGame:
+                map.draw(window);
+                break;
             }
-            case sf::Keyboard::Num3:
-            {
-                change_map("mapa3.txt"); break;
-            }
-            default: break;
-            }
+            window.display();
         }
-        }
-        window.clear(sf::Color::Black);
-        if (showMainMenu) {
-            for (auto& btn : menuButtons)
-                btn.update(window);
-            drawMainMenu();
-        } else {
-            map.draw(window);
-        }
-        window.display();
-    }
     }
     void Game::createMainMenu() {
         menuButtons.clear();
@@ -60,12 +68,66 @@ Game::Game()
     void Game::handleMenuEvents(const sf::Event& event) {
         for (size_t i = 0; i < menuButtons.size(); ++i) {
             if (menuButtons[i].isClicked(event, window)) {
-                if (i == 0) showMainMenu = false;
+                if (i == 0) menuState = MenuState::MapAndDifficultySelect;
                 if (i == 3) window.close();
             }
         }
     }
-    void Game::change_map(const std::string& mapa){
+    void Game::createMapAndDifficultyMenu() {
+        mapButtons.clear();
+        mapButtons.emplace_back("Mapa 1", sf::Vector2f(150, 40), sf::Vector2f(150, 120));
+        mapButtons.emplace_back("Mapa 2", sf::Vector2f(150, 40), sf::Vector2f(150, 180));
+        mapButtons.emplace_back("Mapa 3", sf::Vector2f(150, 40), sf::Vector2f(150, 240));
+
+        difficultyButtons.clear();
+        difficultyButtons.emplace_back("Latwy", sf::Vector2f(120, 40), sf::Vector2f(400, 120));
+        difficultyButtons.emplace_back("Normalny", sf::Vector2f(120, 40), sf::Vector2f(400, 180));
+        difficultyButtons.emplace_back("Trudny", sf::Vector2f(120, 40), sf::Vector2f(400, 240));
+
+        backButton = Button("Powrot", sf::Vector2f(140, 40), sf::Vector2f(30, 500));
+
+        selectedMap = 0;
+        selectedDifficulty = 0;
+    }
+    void Game::drawMapAndDifficultyMenu() {
+        for (size_t i = 0; i < mapButtons.size(); ++i) {
+            if (i == selectedMap)
+                mapButtons[i].setSelected(true);
+            else
+                mapButtons[i].setSelected(false);
+            mapButtons[i].draw(window);
+        }
+        for (size_t i = 0; i < difficultyButtons.size(); ++i) {
+            if (i == selectedDifficulty)
+                difficultyButtons[i].setSelected(true);
+            else
+                difficultyButtons[i].setSelected(false);
+            difficultyButtons[i].draw(window);
+        }
+        startGameButton.draw(window);
+        backButton.draw(window);
+    }
+    void Game::handleMapAndDifficultyEvents(const sf::Event& event) {
+        for (size_t i = 0; i < mapButtons.size(); ++i) {
+            if (mapButtons[i].isClicked(event, window))
+                selectedMap = i;
+        }
+        for (size_t i = 0; i < difficultyButtons.size(); ++i) {
+            if (difficultyButtons[i].isClicked(event, window))
+                selectedDifficulty = i;
+        }
+        if (startGameButton.isClicked(event, window)) {
+            std::vector<std::string> mapFiles = { "mapa1.txt", "mapa2.txt", "mapa3.txt" };
+            aktualna_mapa = mapFiles[selectedMap];
+            map.loadMap(aktualna_mapa);
+            menuState = MenuState::InGame;
+        }
+        if (backButton.isClicked(event, window)) {
+            menuState = MenuState::MainMenu;
+        }
+    }
+    /*void Game::change_map(const std::string& mapa){
         aktualna_mapa=mapa;
         map.loadMap(mapa);
     }
+    */

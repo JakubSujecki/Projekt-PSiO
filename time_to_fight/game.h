@@ -1,20 +1,44 @@
-    #ifndef GAME_H
+#ifndef GAME_H
 #define GAME_H
 #include "map_loader.h"
 #include <SFML/Graphics.hpp>
 #include "Button.h"
+#include <vector>
+#include <string>
+
+enum class MenuState {
+    MainMenu,
+    MapAndDifficultySelect,
+    InGame
+};
+
 class Game
 {
+private:
     sf::RenderWindow window;
     Map_Loader map;
     std::string aktualna_mapa;
 
-    std::vector<Button> menuButtons;
-    bool showMainMenu = true;
 
+    MenuState menuState = MenuState::MainMenu;
+
+
+    std::vector<Button> menuButtons;
     void createMainMenu();
     void drawMainMenu();
     void handleMenuEvents(const sf::Event& event);
+
+
+    std::vector<Button> mapButtons;
+    std::vector<Button> difficultyButtons;
+    Button startGameButton = Button("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350));
+    Button backButton = Button("Powrot", sf::Vector2f(140, 40), sf::Vector2f(30, 500));
+    int selectedMap = 0;
+    int selectedDifficulty = 0;
+    void createMapAndDifficultyMenu();
+    void drawMapAndDifficultyMenu();
+    void handleMapAndDifficultyEvents(const sf::Event& event);
+
 public:
     Game();
     void run();

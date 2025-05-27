@@ -20,6 +20,8 @@ public:
     bool isClicked(const sf::Event& event, const sf::RenderWindow& window) const;
 
     static bool loadGlobalFont(const std::string& path);
+    void setSelected(bool selected);
+
 };
 
 #endif // BUTTON_H

@@ -37,8 +37,9 @@ void Button::update(const sf::RenderWindow& window) {
 }
 
 bool Button::isMouseOver(const sf::RenderWindow& window) const {
-    sf::Vector2i mousePos = sf::Mouse::getPosition(window);
-    return shape.getGlobalBounds().contains(static_cast<sf::Vector2f>(mousePos));
+    sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
+    sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos);
+    return shape.getGlobalBounds().contains(worldPos);
 }
 
 bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) const {
@@ -50,4 +51,10 @@ bool Button::isClicked(const sf::Event& event, const sf::RenderWindow& window) c
 
 bool Button::loadGlobalFont(const std::string& path) {
     return font.loadFromFile(path);
+}
+void Button::setSelected(bool selected) {
+    if (selected)
+        shape.setFillColor(sf::Color(255, 215, 0));
+    else
+        shape.setFillColor(baseColor);
 }
