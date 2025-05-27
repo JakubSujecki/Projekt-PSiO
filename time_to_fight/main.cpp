@@ -6,6 +6,10 @@ using namespace std;
 
 int main()
 {
+    if (!Button::loadGlobalFont("arial.ttf")) {
+        std::cout << "Nie można załadować czcionki!" << std::endl;
+        return 1;
+    }
     Game game;
     game.run();
     return 0;
