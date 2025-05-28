@@ -9,6 +9,10 @@ protected:
     int hp;
     int damage;
     int range;
+    sf::Vector2i boardPosition;
+    sf::Texture texture;
+    sf::Vector2f targetPixelPosition;
+    bool isMoving = false;
 public:
     Unit();
     Unit(int hp,int damage,int range);
@@ -26,6 +30,12 @@ public:
     virtual void attack(Unit& target);
 
     bool isDead() const;
+
+    void move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y);
+    sf::Vector2i getBoardPosition() const;
+    void setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y);
+    void update(float deltaTime);
+    bool getIsMoving() const { return isMoving; }
 };
 
 #endif // UNIT_H

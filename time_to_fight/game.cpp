@@ -24,8 +24,10 @@ Game::Game()
     map.loadMap(aktualna_mapa);
     createMainMenu();
     createMapAndDifficultyMenu();
+    playerKnight.setBoardPosition(sf::Vector2i(1, 1),map.getTileScaleX(), map.getTileScaleY());
 }
     void Game::run(){
+        sf::Clock clock;
         while (window.isOpen()) {
             sf::Event event;
             while (window.pollEvent(event)) {
@@ -40,9 +42,30 @@ Game::Game()
                     handleMapAndDifficultyEvents(event);
                     break;
                 case MenuState::InGame:
+                    if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && !playerKnight.getIsMoving()) {
+                        int mapW = map.getMapWidth();
+                        int mapH = map.getMapHeight();
+                        float skala_x = map.getTileScaleX();
+                        float skala_y = map.getTileScaleY();
+
+                        sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
+                        int clickedX = static_cast<int>(mousePixelPos.x / (32 * skala_x));
+                        int clickedY = static_cast<int>(mousePixelPos.y / (32 * skala_y));
+
+                        if (clickedX >= 0 && clickedX < mapW && clickedY >= 0 && clickedY < mapH) {
+                            sf::Vector2i unitPos = playerKnight.getBoardPosition();
+                            int dx = clickedX - unitPos.x;
+                            int dy = clickedY - unitPos.y;
+                            if ((abs(dx) == 1 && dy == 0) || (abs(dy) == 1 && dx == 0)) {
+                                playerKnight.move(dx, dy, mapW, mapH, skala_x, skala_y);
+                            }
+                        }
+                    }
                     break;
                 }
             }
+            float deltaTime = clock.restart().asSeconds();
+            playerKnight.update(deltaTime);
             window.clear(sf::Color::Black);
             switch (menuState) {
             case MenuState::MainMenu:
@@ -60,6 +83,27 @@ Game::Game()
                 break;
             case MenuState::InGame:
                 map.draw(window);
+                sf::Vector2i pos = playerKnight.getBoardPosition();
+                int mapW = map.getMapWidth();
+                int mapH = map.getMapHeight();
+                float skala_x = map.getTileScaleX();
+                float skala_y = map.getTileScaleY();
+
+                const int dx[4] = {-1, 1, 0, 0};
+                const int dy[4] = {0, 0, -1, 1};
+
+                sf::RectangleShape highlight(sf::Vector2f(32 * skala_x, 32 * skala_y));
+                highlight.setFillColor(sf::Color(255, 255, 0, 80));
+
+                for (int dir = 0; dir < 4; ++dir) {
+                    int nx = pos.x + dx[dir];
+                    int ny = pos.y + dy[dir];
+                    if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH) {
+                        highlight.setPosition(nx * 32 * skala_x, ny * 32 * skala_y);
+                        window.draw(highlight);
+                    }
+                }
+                window.draw(playerKnight);
                 break;
             }
             window.display();
@@ -135,11 +179,12 @@ Game::Game()
             std::vector<std::string> mapFiles = { "mapa1.txt", "mapa2.txt", "mapa3.txt" };
             aktualna_mapa = mapFiles[selectedMap];
             map.loadMap(aktualna_mapa);
+            playerKnight.setBoardPosition(sf::Vector2i(1, 1),map.getTileScaleX(), map.getTileScaleY());
             menuState = MenuState::InGame;
         }
         if (backButton.isClicked(event, window)) {
             menuState = MenuState::MainMenu;
-        }
+        }    
     }
     /*void Game::change_map(const std::string& mapa){
         aktualna_mapa=mapa;

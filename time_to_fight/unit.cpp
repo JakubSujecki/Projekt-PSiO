@@ -1,5 +1,5 @@
 #include "Unit.h"
-
+#include "cmath"
 Unit::Unit() :hp(100), damage(10) {}
 Unit::Unit(int hp,int damage,int range) : hp(hp), damage(damage), range(range) {}
 Unit::~Unit() {}
@@ -26,3 +26,46 @@ void Unit::attack(Unit& target) {
 bool Unit::isDead() const {
     return hp <= 0;
 }
+void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y) {
+    int newX = boardPosition.x + dx;
+    int newY = boardPosition.y + dy;
+    if (newX >= 0 && newX < mapWidth && newY >= 0 && newY < mapHeight && !isMoving) {
+        boardPosition.x = newX;
+        boardPosition.y = newY;
+        targetPixelPosition = sf::Vector2f(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
+        isMoving = true;
+    }
+}
+
+    sf::Vector2i Unit::getBoardPosition() const {
+        return boardPosition;
+    }
+    void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
+        boardPosition = pos;
+        this->setPosition(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
+        targetPixelPosition = sf::Vector2f(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
+    }
+    void Unit::update(float deltaTime) {
+        if (isMoving) {
+            sf::Vector2f current = getPosition();
+            sf::Vector2f diff = targetPixelPosition - current;
+            float speed = 250.0f;
+            float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
+
+            if (distance > 1.0f) {
+                sf::Vector2f direction = diff / distance;
+                sf::Vector2f movement = direction * speed * deltaTime;
+
+                if (std::abs(movement.x) >= std::abs(diff.x) && std::abs(movement.y) >= std::abs(diff.y)) {
+                    setPosition(targetPixelPosition);
+                    isMoving = false;
+                } else {
+                    sf::Sprite::move(movement);
+                }
+            } else {
+                setPosition(targetPixelPosition);
+                isMoving = false;
+            }
+        }
+    }
+

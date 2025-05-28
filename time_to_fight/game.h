@@ -5,6 +5,7 @@
 #include "Button.h"
 #include <vector>
 #include <string>
+#include "knight.h"
 
 enum class MenuState {
     MainMenu,
@@ -18,6 +19,8 @@ private:
     sf::RenderWindow window;
     Map_Loader map;
     std::string aktualna_mapa;
+
+    Knight playerKnight;
 
 
     MenuState menuState = MenuState::MainMenu;

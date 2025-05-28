@@ -1,7 +1,6 @@
 #include "map_loader.h"
 #include <fstream>
 #include <iostream>
-
 Map_Loader::Map_Loader() {}
 void Map_Loader::loadMap(const std::string& nazwa)
 {
@@ -27,8 +26,8 @@ void Map_Loader::loadMap(const std::string& nazwa)
     int cols=mapa[0].size();
     float wysokosc=800.f;
     float szerokosc=600.f;
-    float skala_x=wysokosc/(cols*32);
-    float skala_y=szerokosc/(rows*32);
+    skala_x=wysokosc/(cols*32);
+    skala_y=szerokosc/(rows*32);
     tilemap.clear();
     for(int y=0;y<rows;++y){
         for(int x=0;x<cols;++x){
@@ -76,3 +75,4 @@ void Map_Loader::draw(sf::RenderWindow& window)
     for (auto& sprite:tilemap)
         window.draw(sprite);
 }
+
