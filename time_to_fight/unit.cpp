@@ -47,9 +47,16 @@ void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, floa
     }
     void Unit::update(float deltaTime) {
         if (isMoving) {
+            frameCounter += deltaTime;
+            if (frameCounter >= frameTime) {
+                currentFrame = (currentFrame + 1) % totalFrames;
+                setTextureRect(sf::IntRect(currentFrame * frameWidth, 0, frameWidth, frameHeight));
+                frameCounter = 0.f;
+            }
+
             sf::Vector2f current = getPosition();
             sf::Vector2f diff = targetPixelPosition - current;
-            float speed = 250.0f;
+            float speed = 100.0f;
             float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
 
             if (distance > 1.0f) {
@@ -66,6 +73,10 @@ void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, floa
                 setPosition(targetPixelPosition);
                 isMoving = false;
             }
+        } else {
+            currentFrame = 0;
+            setTextureRect(sf::IntRect(0, 0, frameWidth, frameHeight));
         }
     }
+
 
