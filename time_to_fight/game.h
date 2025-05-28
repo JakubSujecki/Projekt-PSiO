@@ -7,6 +7,8 @@
 #include <string>
 #include "knight.h"
 #include "mage.h"
+#include "archer.h"
+#include "enemy.h"
 #include <memory>
 #include "unit.h"
 

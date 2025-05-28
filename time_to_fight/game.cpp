@@ -34,6 +34,14 @@ Game::Game()
     auto mage = std::make_unique<Mage>();
     mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
     units.push_back(std::move(mage));
+
+    auto archer = std::make_unique<Archer>();
+    archer->setBoardPosition(sf::Vector2i(5, 5), map.getTileScaleX(), map.getTileScaleY());
+    units.push_back(std::move(archer));
+
+    auto enemy = std::make_unique<Enemy>();
+    enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
+    units.push_back(std::move(enemy));
 }
     void Game::run(){
         sf::Clock clock;
@@ -81,6 +89,8 @@ Game::Game()
                 if (menuState == MenuState::InGame) {
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3) && units.size() > 2) selectedUnit = 2;
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4) && units.size() > 3) selectedUnit = 3;
                 }
             }
             float deltaTime = clock.restart().asSeconds();
@@ -209,6 +219,13 @@ Game::Game()
             auto mage = std::make_unique<Mage>();
             mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
             units.push_back(std::move(mage));
+            auto archer = std::make_unique<Archer>();
+            archer->setBoardPosition(sf::Vector2i(5, 5), map.getTileScaleX(), map.getTileScaleY());
+            units.push_back(std::move(archer));
+            auto enemy = std::make_unique<Enemy>();
+            enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
+            units.push_back(std::move(enemy));
+
 
             menuState = MenuState::InGame;
         }
