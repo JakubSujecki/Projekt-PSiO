@@ -6,6 +6,9 @@
 #include <vector>
 #include <string>
 #include "knight.h"
+#include "mage.h"
+#include <memory>
+#include "unit.h"
 
 enum class MenuState {
     MainMenu,
@@ -20,7 +23,8 @@ private:
     Map_Loader map;
     std::string aktualna_mapa;
 
-    Knight playerKnight;
+    std::vector<std::unique_ptr<Unit>> units;
+    int selectedUnit = 0;
 
 
     MenuState menuState = MenuState::MainMenu;

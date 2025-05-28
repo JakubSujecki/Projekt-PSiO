@@ -24,7 +24,16 @@ Game::Game()
     map.loadMap(aktualna_mapa);
     createMainMenu();
     createMapAndDifficultyMenu();
-    playerKnight.setBoardPosition(sf::Vector2i(1, 1),map.getTileScaleX(), map.getTileScaleY());
+    units.clear();
+
+    auto knight = std::make_unique<Knight>();
+    knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
+    units.push_back(std::move(knight));
+    selectedUnit = 0;
+
+    auto mage = std::make_unique<Mage>();
+    mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
+    units.push_back(std::move(mage));
 }
     void Game::run(){
         sf::Clock clock;
@@ -42,30 +51,41 @@ Game::Game()
                     handleMapAndDifficultyEvents(event);
                     break;
                 case MenuState::InGame:
-                    if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && !playerKnight.getIsMoving()) {
-                        int mapW = map.getMapWidth();
-                        int mapH = map.getMapHeight();
-                        float skala_x = map.getTileScaleX();
-                        float skala_y = map.getTileScaleY();
+                    if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+                        if (!units.empty()) {
+                            Unit* unit = units[selectedUnit].get();
+                            if (unit && !unit->getIsMoving()) {
+                                int mapW = map.getMapWidth();
+                                int mapH = map.getMapHeight();
+                                float skala_x = map.getTileScaleX();
+                                float skala_y = map.getTileScaleY();
 
-                        sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
-                        int clickedX = static_cast<int>(mousePixelPos.x / (32 * skala_x));
-                        int clickedY = static_cast<int>(mousePixelPos.y / (32 * skala_y));
+                                sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
+                                int clickedX = static_cast<int>(mousePixelPos.x / (32 * skala_x));
+                                int clickedY = static_cast<int>(mousePixelPos.y / (32 * skala_y));
 
-                        if (clickedX >= 0 && clickedX < mapW && clickedY >= 0 && clickedY < mapH) {
-                            sf::Vector2i unitPos = playerKnight.getBoardPosition();
-                            int dx = clickedX - unitPos.x;
-                            int dy = clickedY - unitPos.y;
-                            if ((abs(dx) == 1 && dy == 0) || (abs(dy) == 1 && dx == 0)) {
-                                playerKnight.move(dx, dy, mapW, mapH, skala_x, skala_y);
+                                if (clickedX >= 0 && clickedX < mapW && clickedY >= 0 && clickedY < mapH) {
+                                    sf::Vector2i unitPos = unit->getBoardPosition();
+                                    int dx = clickedX - unitPos.x;
+                                    int dy = clickedY - unitPos.y;
+                                    if ((abs(dx) == 1 && dy == 0) || (abs(dy) == 1 && dx == 0)) {
+                                        unit->move(dx, dy, mapW, mapH, skala_x, skala_y);
+                                    }
+                                }
                             }
                         }
                     }
+
                     break;
+                }
+                if (menuState == MenuState::InGame) {
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;
                 }
             }
             float deltaTime = clock.restart().asSeconds();
-            playerKnight.update(deltaTime);
+            for (auto& unit : units)
+                unit->update(deltaTime);
             window.clear(sf::Color::Black);
             switch (menuState) {
             case MenuState::MainMenu:
@@ -83,7 +103,7 @@ Game::Game()
                 break;
             case MenuState::InGame:
                 map.draw(window);
-                sf::Vector2i pos = playerKnight.getBoardPosition();
+                sf::Vector2i pos = units[selectedUnit]->getBoardPosition();
                 int mapW = map.getMapWidth();
                 int mapH = map.getMapHeight();
                 float skala_x = map.getTileScaleX();
@@ -103,7 +123,8 @@ Game::Game()
                         window.draw(highlight);
                     }
                 }
-                window.draw(playerKnight);
+                for (auto& unit : units)
+                    window.draw(*unit);
                 break;
             }
             window.display();
@@ -179,7 +200,16 @@ Game::Game()
             std::vector<std::string> mapFiles = { "mapa1.txt", "mapa2.txt", "mapa3.txt" };
             aktualna_mapa = mapFiles[selectedMap];
             map.loadMap(aktualna_mapa);
-            playerKnight.setBoardPosition(sf::Vector2i(1, 1),map.getTileScaleX(), map.getTileScaleY());
+
+            units.clear();
+            auto knight = std::make_unique<Knight>();
+            knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
+            units.push_back(std::move(knight));
+            selectedUnit = 0;
+            auto mage = std::make_unique<Mage>();
+            mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
+            units.push_back(std::move(mage));
+
             menuState = MenuState::InGame;
         }
         if (backButton.isClicked(event, window)) {
