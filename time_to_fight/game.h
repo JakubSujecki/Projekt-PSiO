@@ -51,6 +51,8 @@ private:
     sf::Texture menuBackgroundTexture;
     sf::Sprite menuBackgroundSprite;
     sf::Text gameTitleText;
+    std::vector<Button> statusBarButtons;
+
 
 public:
     Game();

@@ -36,6 +36,9 @@ public:
     void setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y);
     void update(float deltaTime);
     bool getIsMoving() const { return isMoving; }
+    bool isSelected = false;
+    void setSelected(bool selected) { isSelected = selected; }
+    bool getSelected() const { return isSelected; }
 };
 
 #endif // UNIT_H

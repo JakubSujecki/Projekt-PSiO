@@ -42,10 +42,18 @@ Game::Game()
     auto enemy = std::make_unique<Enemy>();
     enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
     units.push_back(std::move(enemy));
+
+    float statusBarY = window.getSize().y - 80;
+    statusBarButtons.emplace_back("Zapisz", sf::Vector2f(130, 48), sf::Vector2f(30, statusBarY + 16));
+    statusBarButtons.emplace_back("Powrot", sf::Vector2f(130, 48), sf::Vector2f(180, statusBarY + 16));
+    statusBarButtons.emplace_back("Zakoncz ture", sf::Vector2f(170, 48), sf::Vector2f(330, statusBarY + 16));
 }
     void Game::run(){
         sf::Clock clock;
         while (window.isOpen()) {
+            float deltaTime = clock.restart().asSeconds();
+            for (auto& unit : units)
+                unit->update(deltaTime);
             sf::Event event;
             while (window.pollEvent(event)) {
                 if (event.type == sf::Event::Closed)
@@ -60,9 +68,33 @@ Game::Game()
                     break;
                 case MenuState::InGame:
                     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                        if (!units.empty()) {
+                        sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
+                        for (int i = 0; i < statusBarButtons.size(); ++i) {
+                            if (statusBarButtons[i].isClicked(event, window)) {
+                                if (i == 0) {
+                                    std::cout << "Zapisz stan gry (do zaimplementowania)" << std::endl;
+                                }
+                                if (i == 1) {
+                                    menuState = MenuState::MainMenu;
+                                }
+                                if (i == 2) {
+                                    std::cout << "Zakoncz ture (do zaimplementowania)" << std::endl;
+                                }
+                                break;
+                            }
+                        }
+                        for (int i = 0; i < units.size(); ++i) {
+                            auto& unit = units[i];
+                            if (unit && unit->getGlobalBounds().contains(static_cast<float>(mousePixelPos.x), static_cast<float>(mousePixelPos.y))) {
+                                for (auto& u : units) if (u) u->setSelected(false);
+                                unit->setSelected(true);
+                                selectedUnit = i;
+                                break;
+                            }
+                        }
+                        if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit] && mousePixelPos.y < window.getSize().y - 80) {
                             Unit* unit = units[selectedUnit].get();
-                            if (unit && !unit->getIsMoving()) {
+                            if (!unit->getIsMoving()) {
                                 int mapW = map.getMapWidth();
                                 int mapH = map.getMapHeight();
                                 float skala_x = map.getTileScaleX();
@@ -81,21 +113,23 @@ Game::Game()
                                     }
                                 }
                             }
+                            break;
+                        } else {
+                            for(auto& u : units) if (u) u->setSelected(false);
+                            selectedUnit=-1;
                         }
                     }
-
-                    break;
-                }
                 if (menuState == MenuState::InGame) {
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3) && units.size() > 2) selectedUnit = 2;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4) && units.size() > 3) selectedUnit = 3;
+                    break;
                 }
             }
-            float deltaTime = clock.restart().asSeconds();
-            for (auto& unit : units)
-                unit->update(deltaTime);
+            //float deltaTime = clock.restart().asSeconds();
+            //for (auto& unit : units)
+                //unit->update(deltaTime);
             window.clear(sf::Color::Black);
             switch (menuState) {
             case MenuState::MainMenu:
@@ -113,6 +147,7 @@ Game::Game()
                 break;
             case MenuState::InGame:
                 map.draw(window);
+                if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
                 sf::Vector2i pos = units[selectedUnit]->getBoardPosition();
                 int mapW = map.getMapWidth();
                 int mapH = map.getMapHeight();
@@ -133,12 +168,30 @@ Game::Game()
                         window.draw(highlight);
                     }
                 }
+                }
                 for (auto& unit : units)
                     window.draw(*unit);
+                sf::RectangleShape statusBar(sf::Vector2f(window.getSize().x, 80.f));
+                statusBar.setPosition(0, window.getSize().y - 80.f);
+                statusBar.setFillColor(sf::Color(40, 40, 40, 220));
+                window.draw(statusBar);
+
+                // Rysowanie przycisków statusu
+                for (auto& btn : statusBarButtons)
+                    btn.draw(window);
+
+                if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
+                    auto& unit = units[selectedUnit];
+                    sf::Text info("HP: " + std::to_string(unit->getHp()), Button::font, 28);
+                    info.setFillColor(sf::Color::White);
+                    info.setPosition(540, window.getSize().y - 55);
+                    window.draw(info);
+                }
                 break;
             }
             window.display();
         }
+    }
     }
     void Game::createMainMenu() {
         menuButtons.clear();
