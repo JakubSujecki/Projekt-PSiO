@@ -104,7 +104,7 @@ Game::Game()
                                 int clickedX = static_cast<int>(mousePixelPos.x / (32 * skala_x));
                                 int clickedY = static_cast<int>(mousePixelPos.y / (32 * skala_y));
 
-                                if (clickedX >= 0 && clickedX < mapW && clickedY >= 0 && clickedY < mapH) {
+                                if (clickedX >= 0 && clickedX < mapW && clickedY >= 0 && clickedY < mapH && map.isWalkable(clickedX, clickedY)) {
                                     sf::Vector2i unitPos = unit->getBoardPosition();
                                     int dx = clickedX - unitPos.x;
                                     int dy = clickedY - unitPos.y;
@@ -112,6 +112,7 @@ Game::Game()
                                         unit->move(dx, dy, mapW, mapH, skala_x, skala_y);
                                     }
                                 }
+
                             }
                             break;
                         } else {
@@ -163,11 +164,12 @@ Game::Game()
                 for (int dir = 0; dir < 4; ++dir) {
                     int nx = pos.x + dx[dir];
                     int ny = pos.y + dy[dir];
-                    if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH) {
+                    if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH && map.isWalkable(nx, ny)) {
                         highlight.setPosition(nx * 32 * skala_x, ny * 32 * skala_y);
                         window.draw(highlight);
                     }
                 }
+
                 }
                 for (auto& unit : units)
                     window.draw(*unit);

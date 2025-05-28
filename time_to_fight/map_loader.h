@@ -18,6 +18,7 @@ public:
     int getMapHeight() const { return mapa.size(); }
     float getTileScaleX() const { return skala_x; }
     float getTileScaleY() const { return skala_y; }
+    bool isWalkable(int x, int y) const;
 };
 
 #endif // MAP_LOADER_H

@@ -75,4 +75,12 @@ void Map_Loader::draw(sf::RenderWindow& window)
     for (auto& sprite:tilemap)
         window.draw(sprite);
 }
-
+bool Map_Loader::isWalkable(int x, int y) const
+{
+    if (y < 0 || y >= mapa.size() || x < 0 || x >= mapa[0].size())
+        return false;
+    char znak = mapa[y][x];
+    if (znak == 'T' || znak == 'P')
+        return true;
+    return false;
+}
