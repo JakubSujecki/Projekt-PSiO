@@ -4,7 +4,7 @@
 //#include <SFML/Window.hpp>
 
 Game::Game()
-    :window(sf::VideoMode(800, 600), "Time to fight"),
+    :window(sf::VideoMode(800, 680), "Time to fight"),
     mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350))
 {
     if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {
