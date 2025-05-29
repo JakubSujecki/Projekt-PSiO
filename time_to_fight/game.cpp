@@ -144,6 +144,8 @@ Game::Game()
                                     if ((abs(dx) == 1 && dy == 0) || (abs(dy) == 1 && dx == 0)) {
                                         unit->move(dx, dy, mapW, mapH, skala_x, skala_y);
                                         unit->setHasMovedThisTurn(true);
+                                        unit->setSelected(false);
+                                        selectedUnit = -1;
                                     }
                                 }
 
