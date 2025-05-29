@@ -21,6 +21,15 @@ protected:
     int frameHeight = 32;
     int owner = 0;
     bool hasMovedThisTurn = false;
+    bool isDying = false;
+    bool isDeadAnimFinished = false;
+    sf::Texture deathTexture;
+    int deathTotalFrames = 6;
+    int deathCurrentFrame = 0;
+    float deathFrameTime = 0.12f;
+    float deathFrameCounter = 0.f;
+    int deathFrameWidth = 32;
+    int deathFrameHeight = 32;
 
 public:
     Unit();
@@ -55,6 +64,10 @@ public:
      int getOwner() const { return owner; }
      void setHasMovedThisTurn(bool moved) { hasMovedThisTurn = moved; }
      bool getHasMovedThisTurn() const { return hasMovedThisTurn; }
+
+     virtual void die();
+     bool getIsDying() const { return isDying; }
+     bool getIsDeadAnimFinished() const { return isDeadAnimFinished; }
 
 };
 

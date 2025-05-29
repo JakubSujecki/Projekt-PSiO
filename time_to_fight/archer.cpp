@@ -2,7 +2,7 @@
 #include <iostream>
 #include "enemy.h"
 
-Archer::Archer() : Unit(90, 14,3,0) {
+Archer::Archer() : Unit(10, 14,3,0) {//90
     if (!texture.loadFromFile("archer.png")) {
         std::cout << "Nie można załadować tekstury Archera!\n";
     }
@@ -11,6 +11,11 @@ Archer::Archer() : Unit(90, 14,3,0) {
     totalFrames = 6;
     frameWidth = 64;
     frameHeight = 64;
+
+    deathTexture.loadFromFile("archer_dead.png");
+    deathTotalFrames = 6;
+    deathFrameWidth = 64;
+    deathFrameHeight = 32;
 }
 Archer::Archer(int hp,int damage,int range) : Unit(hp,damage,range)  {
     if (!texture.loadFromFile("archer.png")) {
@@ -19,6 +24,8 @@ Archer::Archer(int hp,int damage,int range) : Unit(hp,damage,range)  {
     this->setTexture(texture);
     this->setTextureRect(sf::IntRect(0, 0, 64, 64));
     totalFrames = 6;
+    deathTexture.loadFromFile("archer_dead.png");
+    deathTotalFrames = 6;
 }
 Archer::~Archer() {}
 bool Archer::canAttack(const Unit& target) const {

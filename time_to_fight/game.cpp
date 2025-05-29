@@ -63,6 +63,13 @@ Game::Game()
                     ++i;
                 }
             }
+            for (int i = 0; i < units.size(); ) {
+                if (units[i]->getIsDying() && units[i]->getIsDeadAnimFinished()) {
+                    units.erase(units.begin() + i);
+                } else {
+                    ++i;
+                }
+            }
 
             sf::Event event;
             while (window.pollEvent(event)) {
@@ -178,7 +185,7 @@ Game::Game()
 
                                             if (units[i]->isDead()) {
                                                 std::cout << "Jednostka zostala pokonana!\n";
-                                                units.erase(units.begin() + i);
+                                                units[i]->die();
                                             }
                                         }
                                         break;

@@ -86,6 +86,19 @@ void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
 }
 
 void Unit::update(float deltaTime) {
+    if (isDying) {
+        deathFrameCounter += deltaTime;
+        if (deathFrameCounter >= deathFrameTime) {
+            deathCurrentFrame++;
+            if (deathCurrentFrame >= deathTotalFrames) {
+                isDeadAnimFinished = true;
+            } else {
+                setTextureRect(sf::IntRect(deathCurrentFrame * deathFrameWidth, 0, deathFrameWidth, deathFrameHeight));
+            }
+            deathFrameCounter = 0.f;
+        }
+        return;
+    }
     if (isMoving) {
         frameCounter += deltaTime;
         if (frameCounter >= frameTime) {
@@ -113,4 +126,12 @@ void Unit::update(float deltaTime) {
         currentFrame = 1;
         setTextureRect(sf::IntRect(frameWidth, 0, frameWidth, frameHeight));
     }
+}
+void Unit::die() {
+    isDying = true;
+    isDeadAnimFinished = false;
+    deathCurrentFrame = 0;
+    deathFrameCounter = 0.f;
+    setTexture(deathTexture);
+    setTextureRect(sf::IntRect(0, 0, deathFrameWidth, deathFrameHeight));
 }

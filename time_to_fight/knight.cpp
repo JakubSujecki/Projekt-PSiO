@@ -1,7 +1,7 @@
 #include "knight.h"
 #include "iostream"
 #include "enemy.h"
-Knight::Knight() : Unit(150, 20,1,0) {
+Knight::Knight() : Unit(10, 20,1,0) {//150
     if (!texture.loadFromFile("knight.png")) {
         std::cout << "Nie można załadować tekstury Knighta!\n";
     }
@@ -10,6 +10,11 @@ Knight::Knight() : Unit(150, 20,1,0) {
         totalFrames = 6;
         frameWidth = 64;
         frameHeight = 64;
+
+        deathTexture.loadFromFile("knight_dead.png");
+        deathTotalFrames = 6;
+        deathFrameWidth = 48;
+        deathFrameHeight = 32;
 }
 Knight::Knight(int hp, int damage,int range) : Unit(hp,damage,range) {
     if (!texture.loadFromFile("knight.png")) {
@@ -18,6 +23,8 @@ Knight::Knight(int hp, int damage,int range) : Unit(hp,damage,range) {
     this->setTexture(texture);
     this->setTextureRect(sf::IntRect(0, 0, 64, 64));
     totalFrames = 6;
+    deathTexture.loadFromFile("knight_dead.png");
+    deathTotalFrames = 6;
 }
 Knight::~Knight() {}
 bool Knight::canAttack(const Unit& target) const {

@@ -4,7 +4,7 @@
 #include "mage.h"
 #include "knight.h"
 
-Enemy::Enemy() : Unit(100, 10,1,1) {
+Enemy::Enemy() : Unit(10, 10,1,1) {//100
     if (!texture.loadFromFile("enemy.png")) {
         std::cout << "Nie można załadować tekstury Enemy!\n";
     }
@@ -13,6 +13,11 @@ Enemy::Enemy() : Unit(100, 10,1,1) {
     totalFrames = 6;
     frameWidth = 64;
     frameHeight = 64;
+
+    deathTexture.loadFromFile("enemy_dead.png");
+    deathTotalFrames = 6;
+    deathFrameWidth = 64;
+    deathFrameHeight = 64;
 }
 Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {
     if (!texture.loadFromFile("enemy.png")) {
@@ -21,6 +26,8 @@ Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {
     this->setTexture(texture);
     this->setTextureRect(sf::IntRect(0, 0, 64, 64));
     totalFrames = 6;
+    deathTexture.loadFromFile("enemy_dead.png");
+    deathTotalFrames = 6;
 }
 Enemy::~Enemy() {}
 bool Enemy::canAttack(const Unit& target) const {
