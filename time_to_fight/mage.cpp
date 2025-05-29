@@ -16,6 +16,11 @@ Mage::Mage() : Unit(10, 24,2,0) {//70
     deathTotalFrames = 6;
     deathFrameWidth = 64;
     deathFrameHeight = 32;
+
+    attackTexture.loadFromFile("mage_attack.png");
+    attackTotalFrames = 4;
+    attackFrameWidth = 32;
+    attackFrameHeight = 32;
 }
 Mage::Mage(int hp,int damage,int range) : Unit(hp,damage,range) {
     if (!texture.loadFromFile("mage.png")) {
@@ -26,6 +31,8 @@ Mage::Mage(int hp,int damage,int range) : Unit(hp,damage,range) {
     totalFrames = 6;
     deathTexture.loadFromFile("mage_dead.png");
     deathTotalFrames = 6;
+    attackTexture.loadFromFile("mage_attack.png");
+    attackTotalFrames = 4;
 }
 Mage::~Mage() {}
 

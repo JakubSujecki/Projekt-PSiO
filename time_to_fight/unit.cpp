@@ -86,6 +86,22 @@ void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
 }
 
 void Unit::update(float deltaTime) {
+    if (isAttacking) {
+        attackFrameCounter += deltaTime;
+        if (attackFrameCounter >= attackFrameTime) {
+            attackCurrentFrame++;
+            if (attackCurrentFrame >= attackTotalFrames) {
+                isAttacking = false;
+                isAttackAnimFinished = true;
+                setTexture(texture);
+                setTextureRect(sf::IntRect(frameWidth, 0, frameWidth, frameHeight));
+            } else {
+                setTextureRect(sf::IntRect(attackCurrentFrame * attackFrameWidth, 0, attackFrameWidth, attackFrameHeight));
+            }
+            attackFrameCounter = 0.f;
+        }
+        return;
+    }
     if (isDying) {
         deathFrameCounter += deltaTime;
         if (deathFrameCounter >= deathFrameTime) {
@@ -98,6 +114,11 @@ void Unit::update(float deltaTime) {
             deathFrameCounter = 0.f;
         }
         return;
+        if (isAttackAnimFinished && pendingAttackTarget) {
+            attack(*pendingAttackTarget);
+            pendingAttackTarget = nullptr;
+            isAttackAnimFinished = false;
+        }
     }
     if (isMoving) {
         frameCounter += deltaTime;
@@ -134,4 +155,14 @@ void Unit::die() {
     deathFrameCounter = 0.f;
     setTexture(deathTexture);
     setTextureRect(sf::IntRect(0, 0, deathFrameWidth, deathFrameHeight));
+}
+
+void Unit::startAttackAnimation() {
+    if (attackTotalFrames == 0) return;
+    isAttacking = true;
+    isAttackAnimFinished = false;
+    attackCurrentFrame = 0;
+    attackFrameCounter = 0.f;
+    setTexture(attackTexture);
+    setTextureRect(sf::IntRect(0, 0, attackFrameWidth, attackFrameHeight));
 }

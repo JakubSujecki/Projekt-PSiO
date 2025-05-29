@@ -175,13 +175,12 @@ Game::Game()
                                             !units[selectedUnit]->getHasMovedThisTurn()) {
 
                                             units[selectedUnit]->attack(*units[i]);
+                                            units[selectedUnit]->startAttackAnimation();
                                             units[selectedUnit]->setHasMovedThisTurn(true);
-
                                             popups.push_back(DamagePopup(
                                                 units[i]->getPosition() + sf::Vector2f(0, -10),
                                                 "-" + std::to_string(units[selectedUnit]->getDamage())
                                                 ));
-
                                             std::cout << "Atak! " << "Zadano obrazenia: " << units[selectedUnit]->getDamage()
                                                       << " Nowe HP celu: " << units[i]->getHp() << std::endl;
 

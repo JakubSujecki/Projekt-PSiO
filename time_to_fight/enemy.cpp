@@ -18,6 +18,11 @@ Enemy::Enemy() : Unit(10, 10,1,1) {//100
     deathTotalFrames = 6;
     deathFrameWidth = 64;
     deathFrameHeight = 64;
+
+    attackTexture.loadFromFile("enemy_attack.png");
+    attackTotalFrames = 4;
+    attackFrameWidth = 32;
+    attackFrameHeight = 32;
 }
 Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {
     if (!texture.loadFromFile("enemy.png")) {
@@ -28,6 +33,8 @@ Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {
     totalFrames = 6;
     deathTexture.loadFromFile("enemy_dead.png");
     deathTotalFrames = 6;
+    attackTexture.loadFromFile("enemy_attack.png");
+    attackTotalFrames = 4;
 }
 Enemy::~Enemy() {}
 bool Enemy::canAttack(const Unit& target) const {

@@ -30,6 +30,16 @@ protected:
     float deathFrameCounter = 0.f;
     int deathFrameWidth = 32;
     int deathFrameHeight = 32;
+    sf::Texture attackTexture;
+    int attackTotalFrames = 0;
+    int attackFrameWidth = 0;
+    int attackFrameHeight = 0;
+    float attackFrameTime = 0.10f;
+    int attackCurrentFrame = 0;
+    float attackFrameCounter = 0.f;
+    bool isAttacking = false;
+    bool isAttackAnimFinished = false;
+    Unit* pendingAttackTarget = nullptr;
 
 public:
     Unit();
@@ -69,6 +79,9 @@ public:
      bool getIsDying() const { return isDying; }
      bool getIsDeadAnimFinished() const { return isDeadAnimFinished; }
 
+     virtual void startAttackAnimation();
+     bool getIsAttacking() const { return isAttacking; }
+     bool getIsAttackAnimFinished() const { return isAttackAnimFinished; }
 };
 
 #endif // UNIT_H

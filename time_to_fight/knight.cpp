@@ -15,6 +15,11 @@ Knight::Knight() : Unit(10, 20,1,0) {//150
         deathTotalFrames = 6;
         deathFrameWidth = 48;
         deathFrameHeight = 32;
+
+        attackTexture.loadFromFile("knight_attack.png");
+        attackTotalFrames = 4;
+        attackFrameWidth = 32;
+        attackFrameHeight = 32;
 }
 Knight::Knight(int hp, int damage,int range) : Unit(hp,damage,range) {
     if (!texture.loadFromFile("knight.png")) {
@@ -25,6 +30,8 @@ Knight::Knight(int hp, int damage,int range) : Unit(hp,damage,range) {
     totalFrames = 6;
     deathTexture.loadFromFile("knight_dead.png");
     deathTotalFrames = 6;
+    attackTexture.loadFromFile("knight_attack.png");
+    attackTotalFrames = 4;
 }
 Knight::~Knight() {}
 bool Knight::canAttack(const Unit& target) const {
