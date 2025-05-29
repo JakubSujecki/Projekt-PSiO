@@ -55,11 +55,20 @@ private:
 
     int currentPlayerTurn = 0;
 
-
+    struct DamagePopup {
+        sf::Vector2f position;
+        std::string text;
+        float timer;
+        sf::Color color;
+        DamagePopup(sf::Vector2f pos, const std::string& t, sf::Color col = sf::Color::Red)
+            : position(pos), text(t), timer(0.f), color(col) {}
+    };
+    std::vector<DamagePopup> popups;
 public:
     Game();
     void run();
     void change_map(const std::string& mapa);
 };
+
 
 #endif // GAME_H

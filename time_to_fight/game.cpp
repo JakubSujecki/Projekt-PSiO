@@ -54,6 +54,16 @@ Game::Game()
             float deltaTime = clock.restart().asSeconds();
             for (auto& unit : units)
                 unit->update(deltaTime);
+            for (int i = 0; i < popups.size();) {
+                popups[i].position.y -= 60 * deltaTime;
+                popups[i].timer += deltaTime;
+                if (popups[i].timer > 1.0f) {
+                    popups.erase(popups.begin() + i);
+                } else {
+                    ++i;
+                }
+            }
+
             sf::Event event;
             while (window.pollEvent(event)) {
                 if (event.type == sf::Event::Closed)
@@ -158,11 +168,16 @@ Game::Game()
                                             units[selectedUnit]->attack(*units[i]);
                                             units[selectedUnit]->setHasMovedThisTurn(true);
 
-                                            std::cout << "Atak! " << "Zadano obrażenia: " << units[selectedUnit]->getDamage()
+                                            popups.push_back(DamagePopup(
+                                                units[i]->getPosition() + sf::Vector2f(0, -10),
+                                                "-" + std::to_string(units[selectedUnit]->getDamage())
+                                                ));
+
+                                            std::cout << "Atak! " << "Zadano obrazenia: " << units[selectedUnit]->getDamage()
                                                       << " Nowe HP celu: " << units[i]->getHp() << std::endl;
 
                                             if (units[i]->isDead()) {
-                                                std::cout << "Jednostka została pokonana!\n";
+                                                std::cout << "Jednostka zostala pokonana!\n";
                                                 units.erase(units.begin() + i);
                                             }
                                         }
@@ -226,6 +241,14 @@ Game::Game()
                 }
                 for (auto& unit : units)
                     window.draw(*unit);
+                for (const auto& popup : popups) {
+                    sf::Text txt(popup.text, Button::font, 32);
+                    txt.setFillColor(popup.color);
+                    txt.setPosition(popup.position);
+                    txt.setOutlineColor(sf::Color::Black);
+                    txt.setOutlineThickness(2);
+                    window.draw(txt);
+                }
                 sf::RectangleShape statusBar(sf::Vector2f(window.getSize().x, 80.f));
                 statusBar.setPosition(0, window.getSize().y - 80.f);
                 statusBar.setFillColor(sf::Color(40, 40, 40, 220));
