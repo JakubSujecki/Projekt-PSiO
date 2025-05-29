@@ -35,10 +35,11 @@ public:
 
     int getRange() const;
     void setRange(int newRange);
-
-    virtual void attack(Unit& target);
-
     bool isDead() const;
+
+    bool isInRange(const Unit& target) const;
+    virtual bool canAttack(const Unit& target) const;
+    virtual void attack(Unit& target);
 
     void move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y);
     sf::Vector2i getBoardPosition() const;

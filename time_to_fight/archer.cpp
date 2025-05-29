@@ -1,5 +1,6 @@
 #include "Archer.h"
 #include <iostream>
+#include "enemy.h"
 
 Archer::Archer() : Unit(90, 14,3,0) {
     if (!texture.loadFromFile("archer.png")) {
@@ -20,3 +21,12 @@ Archer::Archer(int hp,int damage,int range) : Unit(hp,damage,range)  {
     totalFrames = 6;
 }
 Archer::~Archer() {}
+bool Archer::canAttack(const Unit& target) const {
+    return dynamic_cast<const Enemy*>(&target) != nullptr && isInRange(target);
+}
+
+void Archer::attack(Unit& target) {
+    if (canAttack(target)) {
+        target.setHp(target.getHp() - this->damage);
+    }
+}

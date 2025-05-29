@@ -48,11 +48,22 @@ void Unit::setDamage(int newDamage) { damage = newDamage; }
 int Unit::getRange() const { return range; }
 void Unit::setRange(int newRange) { range = newRange; }
 
-void Unit::attack(Unit& target) {
-    target.setHp(target.getHp() - this->damage);
-}
 
 bool Unit::isDead() const { return hp <= 0; }
+
+bool Unit::isInRange(const Unit& target) const {
+    int dx = std::abs(this->boardPosition.x - target.boardPosition.x);
+    int dy = std::abs(this->boardPosition.y - target.boardPosition.y);
+    return (dx + dy) <= this->range;
+}
+bool Unit::canAttack(const Unit& target) const {
+    return isInRange(target);
+}
+void Unit::attack(Unit& target) {
+    if (canAttack(target)) {
+        target.setHp(target.getHp() - this->damage);
+    }
+}
 
 void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y) {
     int newX = boardPosition.x + dx;

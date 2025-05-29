@@ -137,6 +137,42 @@ Game::Game()
                             selectedUnit=-1;
                         }
                     }
+
+                    if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+                        if (menuState == MenuState::InGame && selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
+                            sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
+                            float skala_x = map.getTileScaleX();
+                            float skala_y = map.getTileScaleY();
+                            int clickedX = static_cast<int>(mousePixelPos.x / (32 * skala_x));
+                            int clickedY = static_cast<int>(mousePixelPos.y / (32 * skala_y));
+
+                            if (mousePixelPos.y < window.getSize().y - 80) {
+                                for (int i = 0; i < units.size(); ++i) {
+                                    if (i != selectedUnit && units[i] &&
+                                        units[i]->getBoardPosition() == sf::Vector2i(clickedX, clickedY)) {
+
+                                        if (units[selectedUnit]->canAttack(*units[i]) &&
+                                            units[selectedUnit]->getOwner() == currentPlayerTurn &&
+                                            !units[selectedUnit]->getHasMovedThisTurn()) {
+
+                                            units[selectedUnit]->attack(*units[i]);
+                                            units[selectedUnit]->setHasMovedThisTurn(true);
+
+                                            std::cout << "Atak! " << "Zadano obrażenia: " << units[selectedUnit]->getDamage()
+                                                      << " Nowe HP celu: " << units[i]->getHp() << std::endl;
+
+                                            if (units[i]->isDead()) {
+                                                std::cout << "Jednostka została pokonana!\n";
+                                                units.erase(units.begin() + i);
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                 if (menuState == MenuState::InGame) {
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;

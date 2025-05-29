@@ -1,6 +1,6 @@
 #include "knight.h"
 #include "iostream"
-
+#include "enemy.h"
 Knight::Knight() : Unit(150, 20,1,0) {
     if (!texture.loadFromFile("knight.png")) {
         std::cout << "Nie można załadować tekstury Knighta!\n";
@@ -20,3 +20,12 @@ Knight::Knight(int hp, int damage,int range) : Unit(hp,damage,range) {
     totalFrames = 6;
 }
 Knight::~Knight() {}
+bool Knight::canAttack(const Unit& target) const {
+    return dynamic_cast<const Enemy*>(&target) != nullptr && isInRange(target);
+}
+
+void Knight::attack(Unit& target) {
+    if (canAttack(target)) {
+        target.setHp(target.getHp() - this->damage);
+    }
+}

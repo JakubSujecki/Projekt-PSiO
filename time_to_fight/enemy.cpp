@@ -1,5 +1,8 @@
 #include "Enemy.h"
 #include <iostream>
+#include "archer.h"
+#include "mage.h"
+#include "knight.h"
 
 Enemy::Enemy() : Unit(100, 10,1,1) {
     if (!texture.loadFromFile("enemy.png")) {
@@ -20,3 +23,14 @@ Enemy::Enemy(int hp,int damage,int range) : Unit(hp,damage,range) {
     totalFrames = 6;
 }
 Enemy::~Enemy() {}
+bool Enemy::canAttack(const Unit& target) const {
+    return (dynamic_cast<const Archer*>(&target) ||
+            dynamic_cast<const Mage*>(&target) ||
+            dynamic_cast<const Knight*>(&target)) && isInRange(target);
+}
+
+void Enemy::attack(Unit& target) {
+    if (canAttack(target)) {
+        target.setHp(target.getHp() - this->damage);
+    }
+}

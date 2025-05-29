@@ -6,6 +6,8 @@ public:
     Mage();
     Mage(int hp,int damage,int range);
     ~Mage();
+    bool canAttack(const Unit& target) const override;
+    void attack(Unit& target) override;
 };
 
 #endif // MAGE_H
