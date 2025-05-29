@@ -1,82 +1,83 @@
 #include "Unit.h"
 #include "cmath"
-Unit::Unit() :hp(100), damage(10) {}
-Unit::Unit(int hp,int damage,int range) : hp(hp), damage(damage), range(range) {}
-Unit::~Unit() {}
-int Unit::getHp() const {
-    return hp;
+#include <iostream>
+
+Unit::Unit() : hp(100), damage(10), range(1),
+    frameWidth(32), frameHeight(32), totalFrames(4), frameTime(0.12f),
+    currentFrame(0), frameCounter(0.f), isMoving(false)
+{
+    setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }
 
-void Unit::setHp(int newHp) {
-    hp = newHp;
+Unit::Unit(int hp, int damage, int range)
+    : hp(hp), damage(damage), range(range),
+    frameWidth(32), frameHeight(32), totalFrames(4), frameTime(0.12f),
+    currentFrame(0), frameCounter(0.f), isMoving(false)
+{
+    setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }
-int Unit::getDamage() const {
-    return damage;
-}
-void Unit::setDamage(int newDamage) {
-    damage = newDamage;
-}
+
+Unit::~Unit() {}
+
+int Unit::getHp() const { return hp; }
+void Unit::setHp(int newHp) { hp = newHp; }
+int Unit::getDamage() const { return damage; }
+void Unit::setDamage(int newDamage) { damage = newDamage; }
 int Unit::getRange() const { return range; }
-void Unit::setRange(int newRange) { range = newRange;
-}
+void Unit::setRange(int newRange) { range = newRange; }
 
 void Unit::attack(Unit& target) {
     target.setHp(target.getHp() - this->damage);
-    }
-bool Unit::isDead() const {
-    return hp <= 0;
 }
+
+bool Unit::isDead() const { return hp <= 0; }
+
 void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y) {
     int newX = boardPosition.x + dx;
     int newY = boardPosition.y + dy;
     if (newX >= 0 && newX < mapWidth && newY >= 0 && newY < mapHeight && !isMoving) {
         boardPosition.x = newX;
         boardPosition.y = newY;
-        targetPixelPosition = sf::Vector2f(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
+        targetPixelPosition = sf::Vector2f((boardPosition.x + 0.5f) * 32 * skala_x, (boardPosition.y + 0.5f) * 32 * skala_y);
         isMoving = true;
     }
 }
 
-    sf::Vector2i Unit::getBoardPosition() const {
-        return boardPosition;
-    }
-    void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
-        boardPosition = pos;
-        this->setPosition(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
-        targetPixelPosition = sf::Vector2f(boardPosition.x * 32 * skala_x, boardPosition.y * 32 * skala_y);
-    }
-    void Unit::update(float deltaTime) {
-        if (isMoving) {
-            frameCounter += deltaTime;
-            if (frameCounter >= frameTime) {
-                currentFrame = (currentFrame + 1) % totalFrames;
-                setTextureRect(sf::IntRect(currentFrame * frameWidth, 0, frameWidth, frameHeight));
-                frameCounter = 0.f;
-            }
+sf::Vector2i Unit::getBoardPosition() const { return boardPosition; }
 
-            sf::Vector2f current = getPosition();
-            sf::Vector2f diff = targetPixelPosition - current;
-            float speed = 100.0f;
-            float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
+void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
+    boardPosition = pos;
+    setOrigin(frameWidth / 2.f, frameHeight / 2.f);
+    setPosition((boardPosition.x + 0.5f) * 32 * skala_x, (boardPosition.y + 0.5f) * 32 * skala_y);
+    targetPixelPosition = getPosition();
+}
 
-            if (distance > 1.0f) {
-                sf::Vector2f direction = diff / distance;
-                sf::Vector2f movement = direction * speed * deltaTime;
-
-                if (std::abs(movement.x) >= std::abs(diff.x) && std::abs(movement.y) >= std::abs(diff.y)) {
-                    setPosition(targetPixelPosition);
-                    isMoving = false;
-                } else {
-                    sf::Sprite::move(movement);
-                }
-            } else {
-                setPosition(targetPixelPosition);
-                isMoving = false;
-            }
-        } else {
-            currentFrame = 0;
-            setTextureRect(sf::IntRect(0, 0, frameWidth, frameHeight));
+void Unit::update(float deltaTime) {
+    if (isMoving) {
+        frameCounter += deltaTime;
+        if (frameCounter >= frameTime) {
+            currentFrame = (currentFrame + 1) % totalFrames;
+            setTextureRect(sf::IntRect(currentFrame * frameWidth, 0, frameWidth, frameHeight));
+            frameCounter = 0.f;
         }
+
+        sf::Vector2f current = getPosition();
+        sf::Vector2f diff = targetPixelPosition - current;
+        float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
+        float speed = 200.0f; //NIE ZMIENIAĆ!!!!!!!
+
+        if (distance <= speed * deltaTime || distance < 2.0f)/*NIE ZMIENIAĆ!!!!!! */{
+            setPosition(targetPixelPosition);
+            isMoving = false;
+        } else {
+            sf::Vector2f direction = diff / distance;
+            sf::Vector2f movement = direction * speed * deltaTime;
+            if (std::abs(movement.x) > std::abs(diff.x)) movement.x = diff.x;
+            if (std::abs(movement.y) > std::abs(diff.y)) movement.y = diff.y;
+            sf::Sprite::move(movement);
+        }
+    } else {
+        currentFrame = 0;
+        setTextureRect(sf::IntRect(0, 0, frameWidth, frameHeight));
     }
-
-
+}
