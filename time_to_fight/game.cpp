@@ -48,6 +48,30 @@ Game::Game()
     statusBarButtons.emplace_back("Powrot", sf::Vector2f(130, 48), sf::Vector2f(180, statusBarY + 16));
     statusBarButtons.emplace_back("Zakoncz ture", sf::Vector2f(170, 48), sf::Vector2f(330, statusBarY + 16));
 }
+
+void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std::vector<std::unique_ptr<Unit>>& units, float skala_x, float skala_y) {
+    if (!attacker) return;
+    int range = attacker->getRange();
+    sf::Vector2i attackerPos = attacker->getBoardPosition();
+    int attackerOwner = attacker->getOwner();
+
+    sf::RectangleShape highlight(sf::Vector2f(32 * skala_x, 32 * skala_y));
+    highlight.setFillColor(sf::Color(255, 0, 0, 120));
+
+    for (const auto& unit : units) {
+        if (!unit) continue;
+        if (unit->getOwner() == attackerOwner) continue;
+
+        sf::Vector2i targetPos = unit->getBoardPosition();
+        int dist = std::abs(targetPos.x - attackerPos.x) + std::abs(targetPos.y - attackerPos.y);
+        if (dist <= range) {
+            highlight.setPosition(targetPos.x * 32 * skala_x, targetPos.y * 32 * skala_y);
+            window.draw(highlight);
+        }
+    }
+}
+
+
     void Game::run(){
         sf::Clock clock;
         while (window.isOpen()) {
@@ -247,6 +271,13 @@ Game::Game()
                 }
 
                 }
+
+                if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
+                    float skala_x = map.getTileScaleX();
+                    float skala_y = map.getTileScaleY();
+                    drawAttackTargets(window, units[selectedUnit].get(), units, skala_x, skala_y);
+                }
+
                 for (auto& unit : units)
                     window.draw(*unit);
                 for (const auto& popup : popups) {
