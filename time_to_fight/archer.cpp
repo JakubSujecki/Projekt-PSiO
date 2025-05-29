@@ -3,16 +3,20 @@
 
 Archer::Archer() : Unit(90, 14,3) {
     if (!texture.loadFromFile("archer.png")) {
-        std::cout << "Nie można załadować tekstury Mage!\n";
+        std::cout << "Nie można załadować tekstury Archera!\n";
     }
     this->setTexture(texture);
-    this->setTextureRect(sf::IntRect(0, 0, 32, 32));
+    this->setTextureRect(sf::IntRect(0, 0, 64, 64));
+    totalFrames = 6;
+    frameWidth = 64;
+    frameHeight = 64;
 }
 Archer::Archer(int hp,int damage,int range) : Unit(hp,damage,range)  {
     if (!texture.loadFromFile("archer.png")) {
-        std::cout << "Nie można załadować tekstury Mage!\n";
+        std::cout << "Nie można załadować tekstury Archera!\n";
     }
     this->setTexture(texture);
-    this->setTextureRect(sf::IntRect(0, 0, 32, 32));
+    this->setTextureRect(sf::IntRect(0, 0, 64, 64));
+    totalFrames = 6;
 }
 Archer::~Archer() {}

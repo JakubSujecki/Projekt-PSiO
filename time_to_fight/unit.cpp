@@ -1,21 +1,42 @@
 #include "Unit.h"
 #include "cmath"
-#include <iostream>
 
-Unit::Unit() : hp(100), damage(10), range(1),
-    frameWidth(32), frameHeight(32), totalFrames(4), frameTime(0.12f),
-    currentFrame(0), frameCounter(0.f), isMoving(false)
+Unit::Unit()
+    : hp(100),
+    damage(10),
+    range(1),
+    boardPosition(),
+    texture(),
+    targetPixelPosition(),
+    isMoving(false),
+    currentFrame(1),
+    frameTime(0.12f),
+    frameCounter(0.f),
+    totalFrames(4),
+    frameWidth(32),
+    frameHeight(32)
 {
     setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }
 
 Unit::Unit(int hp, int damage, int range)
-    : hp(hp), damage(damage), range(range),
-    frameWidth(32), frameHeight(32), totalFrames(4), frameTime(0.12f),
-    currentFrame(0), frameCounter(0.f), isMoving(false)
+    : hp(hp),
+    damage(damage),
+    range(range),
+    boardPosition(),
+    texture(),
+    targetPixelPosition(),
+    isMoving(false),
+    currentFrame(1),
+    frameTime(0.12f),
+    frameCounter(0.f),
+    totalFrames(4),
+    frameWidth(32),
+    frameHeight(32)
 {
     setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }
+
 
 Unit::~Unit() {}
 
@@ -77,7 +98,7 @@ void Unit::update(float deltaTime) {
             sf::Sprite::move(movement);
         }
     } else {
-        currentFrame = 0;
-        setTextureRect(sf::IntRect(0, 0, frameWidth, frameHeight));
+        currentFrame = 1;
+        setTextureRect(sf::IntRect(frameWidth, 0, frameWidth, frameHeight));
     }
 }

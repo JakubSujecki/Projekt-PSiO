@@ -2,7 +2,7 @@
 #include "iostream"
 
 Mage::Mage() : Unit(70, 24,2) {
-    if (!texture.loadFromFile("mage_tileset.png")) {
+    if (!texture.loadFromFile("mage.png")) {
         std::cout << "Nie można załadować tekstury Mage!\n";
     }
     this->setTexture(texture);
@@ -12,7 +12,7 @@ Mage::Mage() : Unit(70, 24,2) {
     frameHeight = 64;
 }
 Mage::Mage(int hp,int damage,int range) : Unit(hp,damage,range) {
-    if (!texture.loadFromFile("mage_tileset.png")) {
+    if (!texture.loadFromFile("mage.png")) {
         std::cout << "Nie można załadować tekstury Mage!\n";
     }
     this->setTexture(texture);
