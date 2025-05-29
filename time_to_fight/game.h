@@ -53,6 +53,8 @@ private:
     sf::Text gameTitleText;
     std::vector<Button> statusBarButtons;
 
+    int currentPlayerTurn = 0;
+
 
 public:
     Game();

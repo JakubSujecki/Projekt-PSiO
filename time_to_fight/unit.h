@@ -19,10 +19,12 @@ protected:
     int totalFrames = 4;
     int frameWidth = 32;
     int frameHeight = 32;
+    int owner = 0;
+    bool hasMovedThisTurn = false;
 
 public:
     Unit();
-    Unit(int hp,int damage,int range);
+    Unit(int hp,int damage,int range,int owner = 0);
     virtual ~Unit();
 
     int getHp() const;
@@ -48,6 +50,10 @@ public:
     bool getSelected() const { return isSelected; }
     void setTotalFrames(int frames) { totalFrames = frames; }
      void setFrameSize(int width, int height) { frameWidth = width; frameHeight = height; }
+
+     int getOwner() const { return owner; }
+     void setHasMovedThisTurn(bool moved) { hasMovedThisTurn = moved; }
+     bool getHasMovedThisTurn() const { return hasMovedThisTurn; }
 
 };
 

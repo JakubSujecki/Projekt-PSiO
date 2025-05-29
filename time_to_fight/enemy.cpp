@@ -1,7 +1,7 @@
 #include "Enemy.h"
 #include <iostream>
 
-Enemy::Enemy() : Unit(100, 10,1) {
+Enemy::Enemy() : Unit(100, 10,1,1) {
     if (!texture.loadFromFile("enemy.png")) {
         std::cout << "Nie można załadować tekstury Enemy!\n";
     }

@@ -19,7 +19,7 @@ Unit::Unit()
     setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }
 
-Unit::Unit(int hp, int damage, int range)
+Unit::Unit(int hp, int damage, int range,int owner)
     : hp(hp),
     damage(damage),
     range(range),
@@ -32,7 +32,8 @@ Unit::Unit(int hp, int damage, int range)
     frameCounter(0.f),
     totalFrames(4),
     frameWidth(32),
-    frameHeight(32)
+    frameHeight(32),
+    owner(owner)
 {
     setOrigin(frameWidth / 2.f, frameHeight / 2.f);
 }

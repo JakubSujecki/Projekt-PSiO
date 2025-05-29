@@ -1,7 +1,7 @@
 #include "Archer.h"
 #include <iostream>
 
-Archer::Archer() : Unit(90, 14,3) {
+Archer::Archer() : Unit(90, 14,3,0) {
     if (!texture.loadFromFile("archer.png")) {
         std::cout << "Nie można załadować tekstury Archera!\n";
     }

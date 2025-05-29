@@ -78,7 +78,13 @@ Game::Game()
                                     menuState = MenuState::MainMenu;
                                 }
                                 if (i == 2) {
-                                    std::cout << "Zakoncz ture (do zaimplementowania)" << std::endl;
+                                    currentPlayerTurn = (currentPlayerTurn + 1) % 2;
+                                    for (auto& u : units)
+                                        if (u && u->getOwner() == currentPlayerTurn)
+                                            u->setHasMovedThisTurn(false);
+                                    for (auto& u : units) if (u) u->setSelected(false);
+                                    selectedUnit = -1;
+                                    std::cout << "Teraz tura: " << (currentPlayerTurn == 0 ? "Gracza" : "Przeciwnika") << std::endl;
                                 }
                                 break;
                             }
@@ -86,15 +92,29 @@ Game::Game()
                         for (int i = 0; i < units.size(); ++i) {
                             auto& unit = units[i];
                             if (unit && unit->getGlobalBounds().contains(static_cast<float>(mousePixelPos.x), static_cast<float>(mousePixelPos.y))) {
+                                if (unit->getOwner() == currentPlayerTurn && !unit->getHasMovedThisTurn()) {
                                 for (auto& u : units) if (u) u->setSelected(false);
                                 unit->setSelected(true);
                                 selectedUnit = i;
+                                } else if (unit->getOwner() == currentPlayerTurn && unit->getHasMovedThisTurn()) {
+                                    std::cout << "Ta jednostka juz wykonala ruch w tej turze!" << std::endl;
+                                } else {
+                                    std::cout << "Nie mozesz wybrac tej jednostki w tej turze!" << std::endl;
+                                }
                                 break;
                             }
                         }
                         if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit] && mousePixelPos.y < window.getSize().y - 80) {
                             Unit* unit = units[selectedUnit].get();
                             if (!unit->getIsMoving()) {
+                                if (unit->getOwner() != currentPlayerTurn) {
+                                    std::cout << "To nie jest tura tej jednostki!" << std::endl;
+                                    break;
+                                }
+                                if (unit->getHasMovedThisTurn()) {
+                                    std::cout << "Ta jednostka juz wykonala ruch w tej turze!" << std::endl;
+                                    break;
+                                }
                                 int mapW = map.getMapWidth();
                                 int mapH = map.getMapHeight();
                                 float skala_x = map.getTileScaleX();
@@ -110,6 +130,7 @@ Game::Game()
                                     int dy = clickedY - unitPos.y;
                                     if ((abs(dx) == 1 && dy == 0) || (abs(dy) == 1 && dx == 0)) {
                                         unit->move(dx, dy, mapW, mapH, skala_x, skala_y);
+                                        unit->setHasMovedThisTurn(true);
                                     }
                                 }
 
@@ -148,7 +169,7 @@ Game::Game()
                 break;
             case MenuState::InGame:
                 map.draw(window);
-                if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
+                if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit] && !units[selectedUnit]->getHasMovedThisTurn()){
                 sf::Vector2i pos = units[selectedUnit]->getBoardPosition();
                 int mapW = map.getMapWidth();
                 int mapH = map.getMapHeight();
@@ -178,7 +199,15 @@ Game::Game()
                 statusBar.setFillColor(sf::Color(40, 40, 40, 220));
                 window.draw(statusBar);
 
-                // Rysowanie przycisków statusu
+                sf::Text turnInfo;
+                turnInfo.setFont(Button::font);
+                turnInfo.setCharacterSize(28);
+                turnInfo.setString("Tura: " + std::string(currentPlayerTurn==0 ? "Gracza" : "Przeciwnika"));
+                turnInfo.setFillColor(sf::Color::White);
+                turnInfo.setPosition(40, window.getSize().y - 110);
+                window.draw(turnInfo);
+
+
                 for (auto& btn : statusBarButtons)
                     btn.draw(window);
 
