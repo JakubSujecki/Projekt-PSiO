@@ -111,10 +111,6 @@ Game::Game()
                                     std::cout << "To nie jest tura tej jednostki!" << std::endl;
                                     break;
                                 }
-                                if (unit->getHasMovedThisTurn()) {
-                                    std::cout << "Ta jednostka juz wykonala ruch w tej turze!" << std::endl;
-                                    break;
-                                }
                                 int mapW = map.getMapWidth();
                                 int mapH = map.getMapHeight();
                                 float skala_x = map.getTileScaleX();
