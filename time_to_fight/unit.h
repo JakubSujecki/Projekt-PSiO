@@ -82,6 +82,8 @@ public:
      virtual void startAttackAnimation();
      bool getIsAttacking() const { return isAttacking; }
      bool getIsAttackAnimFinished() const { return isAttackAnimFinished; }
+
+     virtual std::string getType() const = 0;
 };
 
 #endif // UNIT_H

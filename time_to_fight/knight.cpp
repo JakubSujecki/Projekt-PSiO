@@ -43,3 +43,4 @@ void Knight::attack(Unit& target) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+std::string Knight::getType() const { return "Knight"; }

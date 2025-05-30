@@ -44,3 +44,5 @@ void Archer::attack(Unit& target) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+std::string Archer::getType() const { return "Archer"; }
+

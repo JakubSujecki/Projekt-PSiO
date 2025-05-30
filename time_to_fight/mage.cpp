@@ -45,3 +45,5 @@ void Mage::attack(Unit& target) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+std::string Mage::getType() const { return "Mage"; }
+

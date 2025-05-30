@@ -29,6 +29,8 @@ private:
     std::vector<std::unique_ptr<Unit>> units;
     int selectedUnit = 0;
 
+    int movesLeft = 0;
+
 
     MenuState menuState = MenuState::MainMenu;
 
@@ -68,6 +70,9 @@ private:
     std::vector<DamagePopup> popups;
     void drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std::vector<std::unique_ptr<Unit>>& units, float skala_x, float skala_y);
     void processEnemyTurn();
+
+    void saveGame();
+    void loadGame();
     public:
     Game();
     void run();

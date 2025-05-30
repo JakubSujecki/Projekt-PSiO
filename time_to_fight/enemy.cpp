@@ -59,3 +59,5 @@ void Enemy::attack(Unit& target) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+std::string Enemy::getType() const { return "Enemy"; }
+

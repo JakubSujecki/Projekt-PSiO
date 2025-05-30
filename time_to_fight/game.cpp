@@ -1,5 +1,6 @@
 #include "game.h"
 #include "iostream"
+#include <fstream>
 //#include <SFML/Graphics.hpp>
 //#include <SFML/Window.hpp>
 
@@ -70,6 +71,56 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
         }
     }
 }
+void Game::saveGame() {
+    std::ofstream file("save.txt");
+    if (!file.is_open()) return;
+
+    file << aktualna_mapa << std::endl;
+
+    file << currentPlayerTurn << " " << movesLeft << std::endl;
+
+    file << units.size() << std::endl;
+    for (const auto& unit : units) {
+        file << unit->getType() << " "
+             << unit->getBoardPosition().x << " "
+             << unit->getBoardPosition().y << " "
+             << unit->getHp() << " "
+             << unit->getHasMovedThisTurn() << std::endl;
+    }
+}
+
+void Game::loadGame() {
+    std::ifstream file("save.txt");
+    if (!file.is_open()) return;
+
+    std::getline(file, aktualna_mapa);
+    map.loadMap(aktualna_mapa);
+
+    file >> currentPlayerTurn >> movesLeft ;
+
+    size_t count;
+    file >> count;
+    units.clear();
+
+    for (size_t i = 0; i < count; ++i) {
+        std::string type;
+        int x, y, hp;
+        bool hasMoved;
+        file >> type >> x >> y >> hp >> hasMoved;
+
+        std::unique_ptr<Unit> unit;
+        if (type == "Knight") unit = std::make_unique<Knight>();
+        else if (type == "Mage") unit = std::make_unique<Mage>();
+        else if (type == "Archer") unit = std::make_unique<Archer>();
+        else if (type == "Enemy") unit = std::make_unique<Enemy>();
+        else continue;
+
+        unit->setBoardPosition({x, y}, map.getTileScaleX(), map.getTileScaleY());
+        unit->setHp(hp);
+        unit->setHasMovedThisTurn(hasMoved);
+        units.push_back(std::move(unit));
+    }
+}
 
 
     void Game::run(){
@@ -114,7 +165,8 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
                         for (int i = 0; i < statusBarButtons.size(); ++i) {
                             if (statusBarButtons[i].isClicked(event, window)) {
                                 if (i == 0) {
-                                    std::cout << "Zapisz stan gry (do zaimplementowania)" << std::endl;
+                                    saveGame();
+                                    std::cout << "Stan gry zapisany!" << std::endl;
                                 }
                                 if (i == 1) {
                                     menuState = MenuState::MainMenu;
@@ -350,6 +402,10 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
         for (size_t i = 0; i < menuButtons.size(); ++i) {
             if (menuButtons[i].isClicked(event, window)) {
                 if (i == 0) menuState = MenuState::MapAndDifficultySelect;
+                if (i == 1) {
+                    loadGame();
+                    menuState = MenuState::InGame;
+                }
                 if (i == 3) window.close();
             }
         }

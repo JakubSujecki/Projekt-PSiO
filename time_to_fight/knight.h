@@ -9,6 +9,7 @@ public:
     ~Knight();
     bool canAttack(const Unit& target) const override;
     void attack(Unit& target) override;
+    std::string getType() const override;
 
 };
 

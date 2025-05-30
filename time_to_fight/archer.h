@@ -8,5 +8,6 @@ public:
     ~Archer();
     bool canAttack(const Unit& target) const override;
     void attack(Unit& target) override;
+    std::string getType() const override;
 };
 #endif // ARCHER_H
