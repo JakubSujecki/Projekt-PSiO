@@ -25,7 +25,7 @@ Game::Game()
     createMainMenu();
     createMapAndDifficultyMenu();
     units.clear();
-
+/*
     auto knight = std::make_unique<Knight>();
     knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
     units.push_back(std::move(knight));
@@ -42,7 +42,7 @@ Game::Game()
     auto enemy = std::make_unique<Enemy>();
     enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
     units.push_back(std::move(enemy));
-
+*/
     float statusBarY = window.getSize().y - 80;
     statusBarButtons.emplace_back("Zapisz", sf::Vector2f(130, 48), sf::Vector2f(30, statusBarY + 16));
     statusBarButtons.emplace_back("Powrot", sf::Vector2f(130, 48), sf::Vector2f(180, statusBarY + 16));
@@ -393,12 +393,21 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
             if (difficultyButtons[i].isClicked(event, window))
                 selectedDifficulty = i;
         }
+        for (size_t i = 0; i < difficultyButtons.size(); ++i) {
+            if (difficultyButtons[i].isClicked(event, window))
+                selectedDifficulty = i;
+        }
         if (startGameButton.isClicked(event, window)) {
+            if (selectedDifficulty == 0) selectedDifficultyLevel = Difficulty::Easy;
+            else if (selectedDifficulty == 1) selectedDifficultyLevel = Difficulty::Normal;
+            else if (selectedDifficulty == 2) selectedDifficultyLevel = Difficulty::Hard;
+
+            DifficultySettings settings = Difficulty_level::getSettings(selectedDifficultyLevel);
             std::vector<std::string> mapFiles = { "mapa1.txt", "mapa2.txt", "mapa3.txt" };
             aktualna_mapa = mapFiles[selectedMap];
             map.loadMap(aktualna_mapa);
-
             units.clear();
+
             auto knight = std::make_unique<Knight>();
             knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
             units.push_back(std::move(knight));
@@ -409,13 +418,17 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
             auto archer = std::make_unique<Archer>();
             archer->setBoardPosition(sf::Vector2i(5, 5), map.getTileScaleX(), map.getTileScaleY());
             units.push_back(std::move(archer));
-            auto enemy = std::make_unique<Enemy>();
-            enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
-            units.push_back(std::move(enemy));
-
+            std::vector<sf::Vector2i> enemyPositions = { {7,2}, {7,6}, {8,4}, {6,5} };
+            for (int i = 0; i < settings.enemyCount; ++i) {
+                auto enemy = std::make_unique<Enemy>(settings.enemyHp, settings.enemyDamage, settings.enemyRange,1);
+                sf::Vector2i pos = enemyPositions[i % enemyPositions.size()];
+                enemy->setBoardPosition(pos, map.getTileScaleX(), map.getTileScaleY());
+                units.push_back(std::move(enemy));
+            }
 
             menuState = MenuState::InGame;
         }
+
         if (backButton.isClicked(event, window)) {
             menuState = MenuState::MainMenu;
         }    

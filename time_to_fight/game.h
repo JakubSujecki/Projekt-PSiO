@@ -11,6 +11,7 @@
 #include "enemy.h"
 #include <memory>
 #include "unit.h"
+#include "difficulty_level.h"
 
 enum class MenuState {
     MainMenu,
@@ -54,6 +55,7 @@ private:
     std::vector<Button> statusBarButtons;
 
     int currentPlayerTurn = 0;
+    Difficulty selectedDifficultyLevel = Difficulty::Easy;
 
     struct DamagePopup {
         sf::Vector2f position;
