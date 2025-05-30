@@ -65,8 +65,8 @@ private:
     };
     std::vector<DamagePopup> popups;
     void drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std::vector<std::unique_ptr<Unit>>& units, float skala_x, float skala_y);
-
-public:
+    void processEnemyTurn();
+    public:
     Game();
     void run();
     void change_map(const std::string& mapa);

@@ -76,6 +76,7 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
         sf::Clock clock;
         while (window.isOpen()) {
             float deltaTime = clock.restart().asSeconds();
+
             for (auto& unit : units)
                 unit->update(deltaTime);
             for (int i = 0; i < popups.size();) {
@@ -123,9 +124,16 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
                                     for (auto& u : units)
                                         if (u && u->getOwner() == currentPlayerTurn)
                                             u->setHasMovedThisTurn(false);
+                                    if (currentPlayerTurn == 1) {
+                                        processEnemyTurn();
+                                        currentPlayerTurn = 0;
+                                        for (auto& u : units) {
+                                            if (u) u->setHasMovedThisTurn(false);
+                                        }
+                                    }
                                     for (auto& u : units) if (u) u->setSelected(false);
                                     selectedUnit = -1;
-                                    std::cout << "Teraz tura: " << (currentPlayerTurn == 0 ? "Gracza" : "Przeciwnika") << std::endl;
+                                    std::cout << "Teraz tura: " << (currentPlayerTurn == 0 ? "Gracza" : "Przeciwnika") << std::endl;//do poprawy
                                 }
                                 break;
                             }
@@ -231,6 +239,7 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
             //float deltaTime = clock.restart().asSeconds();
             //for (auto& unit : units)
                 //unit->update(deltaTime);
+
             window.clear(sf::Color::Black);
             switch (menuState) {
             case MenuState::MainMenu:
@@ -411,6 +420,96 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
             menuState = MenuState::MainMenu;
         }    
     }
+    void Game::processEnemyTurn() {
+        int mapW = map.getMapWidth();
+        int mapH = map.getMapHeight();
+        float skala_x = map.getTileScaleX();
+        float skala_y = map.getTileScaleY();
+
+        for (auto& unit : units) {
+            Enemy* enemy = dynamic_cast<Enemy*>(unit.get());
+            if (!enemy || enemy->getHasMovedThisTurn() || enemy->isDead()) continue;
+
+            Unit* closestTarget = nullptr;
+            int minDist = 9999;
+            for (auto& potential : units) {
+                if (potential->getOwner() == 0 && !potential->isDead()) {
+                    int dx = std::abs(potential->getBoardPosition().x - enemy->getBoardPosition().x);
+                    int dy = std::abs(potential->getBoardPosition().y - enemy->getBoardPosition().y);
+                    int dist = dx + dy;
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closestTarget = potential.get();
+                    }
+                }
+            }
+            if (!closestTarget) continue;
+
+            if (enemy->canAttack(*closestTarget)) {
+                enemy->attack(*closestTarget);
+                enemy->startAttackAnimation();
+                enemy->setHasMovedThisTurn(true);
+                popups.push_back(DamagePopup(
+                    closestTarget->getPosition() + sf::Vector2f(0, -10),
+                    "-" + std::to_string(enemy->getDamage())
+                    ));
+                if (closestTarget->isDead()) {
+                    closestTarget->die();
+                }
+            } else {
+                sf::Vector2i pos = enemy->getBoardPosition();
+                sf::Vector2i target = closestTarget->getBoardPosition();
+                std::vector<sf::Vector2i> directions;
+                if (target.x > pos.x) directions.emplace_back(1, 0);
+                if (target.x < pos.x) directions.emplace_back(-1, 0);
+                if (target.y > pos.y) directions.emplace_back(0, 1);
+                if (target.y < pos.y) directions.emplace_back(0, -1);
+
+                if (directions.empty()) {
+                    directions = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+                }
+
+                bool moved = false;
+                for (auto& dir : directions) {
+                    int nx = pos.x + dir.x;
+                    int ny = pos.y + dir.y;
+                    bool blocked = false;
+                    for (auto& other : units) {
+                        if (other.get() != enemy && other->getBoardPosition() == sf::Vector2i(nx, ny) && !other->isDead()) {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                    if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH && map.isWalkable(nx, ny) && !blocked) {
+                        enemy->move(dir.x, dir.y, mapW, mapH, skala_x, skala_y);
+                        enemy->setHasMovedThisTurn(true);
+                        moved = true;
+                        break;
+                    }
+                }
+                if (!moved) {
+                    std::vector<sf::Vector2i> anyDirs = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+                    for (auto& dir : anyDirs) {
+                        int nx = pos.x + dir.x;
+                        int ny = pos.y + dir.y;
+                        bool blocked = false;
+                        for (auto& other : units) {
+                            if (other.get() != enemy && other->getBoardPosition() == sf::Vector2i(nx, ny) && !other->isDead()) {
+                                blocked = true;
+                                break;
+                            }
+                        }
+                        if (nx >= 0 && nx < mapW && ny >= 0 && ny < mapH && map.isWalkable(nx, ny) && !blocked) {
+                            enemy->move(dir.x, dir.y, mapW, mapH, skala_x, skala_y);
+                            enemy->setHasMovedThisTurn(true);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /*void Game::change_map(const std::string& mapa){
         aktualna_mapa=mapa;
         map.loadMap(mapa);

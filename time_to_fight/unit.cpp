@@ -131,7 +131,7 @@ void Unit::update(float deltaTime) {
         sf::Vector2f current = getPosition();
         sf::Vector2f diff = targetPixelPosition - current;
         float distance = std::sqrt(diff.x * diff.x + diff.y * diff.y);
-        float speed = 200.0f; //NIE ZMIENIAĆ!!!!!!!
+        float speed = 130.0f; //NIE ZMIENIAĆ!!!!!!!
 
         if (distance <= speed * deltaTime || distance < 2.0f)/*NIE ZMIENIAĆ!!!!!! */{
             setPosition(targetPixelPosition);
