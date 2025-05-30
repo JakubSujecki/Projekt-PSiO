@@ -131,9 +131,6 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
                                             if (u) u->setHasMovedThisTurn(false);
                                         }
                                     }
-                                    for (auto& u : units) if (u) u->setSelected(false);
-                                    selectedUnit = -1;
-                                    std::cout << "Teraz tura: " << (currentPlayerTurn == 0 ? "Gracza" : "Przeciwnika") << std::endl;//do poprawy
                                 }
                                 break;
                             }
@@ -188,7 +185,6 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
                             selectedUnit=-1;
                         }
                     }
-
                     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
                         if (menuState == MenuState::InGame && selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit]) {
                             sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
@@ -305,7 +301,17 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
                 sf::Text turnInfo;
                 turnInfo.setFont(Button::font);
                 turnInfo.setCharacterSize(28);
-                turnInfo.setString("Tura: " + std::string(currentPlayerTurn==0 ? "Gracza" : "Przeciwnika"));
+                if(currentPlayerTurn == 0) {
+                    int movesLeft = 0;
+                    for (const auto& u : units) {
+                        if (u && u->getOwner() == 0 && !u->getHasMovedThisTurn() && !u->isDead())
+                            movesLeft++;
+                    }
+                    turnInfo.setString("Pozostalo ruchow: " + std::to_string(movesLeft));
+                }
+                else {
+                    turnInfo.setString("");
+                }
                 turnInfo.setFillColor(sf::Color::White);
                 turnInfo.setPosition(40, window.getSize().y - 110);
                 window.draw(turnInfo);
