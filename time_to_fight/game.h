@@ -12,7 +12,6 @@
 #include <memory>
 #include "unit.h"
 #include "difficulty_level.h"
-
 enum class MenuState {
     MainMenu,
     MapAndDifficultySelect,
@@ -77,6 +76,11 @@ private:
     Game();
     void run();
     void change_map(const std::string& mapa);
+
+    enum class GameState { Playing, Victory, Defeat };
+    GameState gameState = GameState::Playing;
+    sf::Clock endGameClock;
+    void checkGameEnd();
 };
 
 

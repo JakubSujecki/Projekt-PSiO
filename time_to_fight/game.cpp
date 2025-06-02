@@ -139,6 +139,7 @@ void Game::loadGame() {
                     ++i;
                 }
             }
+            checkGameEnd();
             for (int i = 0; i < units.size(); ) {
                 if (units[i]->getIsDying() && units[i]->getIsDeadAnimFinished()) {
                     units.erase(units.begin() + i);
@@ -381,6 +382,30 @@ void Game::loadGame() {
                 }
                 break;
             }
+            if (menuState == MenuState::InGame && (gameState == GameState::Victory || gameState == GameState::Defeat)) {
+                sf::Text resultText;
+                resultText.setFont(Button::font);
+                resultText.setCharacterSize(64);
+                if (gameState == GameState::Victory) {
+                    resultText.setString("Zwyciestwo!");
+                    resultText.setFillColor(sf::Color::Green);
+                } else {
+                    resultText.setString("Przegrana!");
+                    resultText.setFillColor(sf::Color::Red);
+                }
+                sf::FloatRect textRect = resultText.getLocalBounds();
+                resultText.setOrigin(textRect.width / 2, textRect.height / 2);
+                resultText.setPosition(window.getSize().x / 2, window.getSize().y / 2);
+                window.draw(resultText);
+
+                if (endGameClock.getElapsedTime().asSeconds() > 5.f) {
+                    menuState = MenuState::MainMenu;
+                    gameState = GameState::Playing;
+                    createMainMenu();
+                    units.clear();
+                    continue;
+                }
+            }
             window.display();
         }
     }
@@ -582,6 +607,26 @@ void Game::loadGame() {
                     }
                 }
             }
+        }
+    }
+    void Game::checkGameEnd() {
+        if (menuState != MenuState::InGame) return;
+        if (units.empty()) return;
+
+        bool enemyLeft = false, playerLeft = false;
+        for (const auto& unit : units) {
+            if (unit->getOwner() == 1 && !unit->isDead())
+                enemyLeft = true;
+            if (unit->getOwner() == 0 && !unit->isDead())
+                playerLeft = true;
+        }
+
+        if (!enemyLeft && gameState == GameState::Playing) {
+            gameState = GameState::Victory;
+            endGameClock.restart();
+        } else if (!playerLeft && gameState == GameState::Playing) {
+            gameState = GameState::Defeat;
+            endGameClock.restart();
         }
     }
 
