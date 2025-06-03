@@ -1,8 +1,26 @@
 #include "game.h"
 #include "iostream"
 #include <fstream>
+#include <random>
+#include <algorithm>
+
 //#include <SFML/Graphics.hpp>
 //#include <SFML/Window.hpp>
+sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int mapWidth, int mapHeight, Map_Loader& map) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> disX(0, mapWidth - 1);
+    std::uniform_int_distribution<> disY(0, mapHeight - 1);
+
+    while (true) {
+        int x = disX(gen);
+        int y = disY(gen);
+        sf::Vector2i pos(x, y);
+        if (!map.isWalkable(x, y)) continue;
+        if (std::find(forbidden.begin(), forbidden.end(), pos) != forbidden.end()) continue;
+        return pos;
+    }
+}
 
 Game::Game()
     :window(sf::VideoMode(800, 680), "Time to fight"),
@@ -281,7 +299,6 @@ void Game::loadGame() {
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3) && units.size() > 2) selectedUnit = 2;
-                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4) && units.size() > 3) selectedUnit = 3;
                     break;
                 }
             }
@@ -495,23 +512,39 @@ void Game::loadGame() {
             map.loadMap(aktualna_mapa);
             units.clear();
 
+            std::vector<sf::Vector2i> occupiedPositions;
+            int mapW = map.getMapWidth();
+            int mapH = map.getMapHeight();
+            float skala_x = map.getTileScaleX();
+            float skala_y = map.getTileScaleY();
+
             auto knight = std::make_unique<Knight>();
-            knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
+            auto knightPos = getRandomSpawnPos(occupiedPositions, mapW, mapH, map);
+            occupiedPositions.push_back(knightPos);
+            knight->setBoardPosition(knightPos, skala_x, skala_y);
             units.push_back(std::move(knight));
-            selectedUnit = 0;
+
             auto mage = std::make_unique<Mage>();
-            mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
+            auto magePos = getRandomSpawnPos(occupiedPositions, mapW, mapH, map);
+            occupiedPositions.push_back(magePos);
+            mage->setBoardPosition(magePos, skala_x, skala_y);
             units.push_back(std::move(mage));
+
             auto archer = std::make_unique<Archer>();
-            archer->setBoardPosition(sf::Vector2i(5, 5), map.getTileScaleX(), map.getTileScaleY());
+            auto archerPos = getRandomSpawnPos(occupiedPositions, mapW, mapH, map);
+            occupiedPositions.push_back(archerPos);
+            archer->setBoardPosition(archerPos, skala_x, skala_y);
             units.push_back(std::move(archer));
-            std::vector<sf::Vector2i> enemyPositions = { {7,2}, {7,6}, {8,4}, {6,5} };
-            for (int i = 0; i < settings.enemyCount; ++i) {
-                auto enemy = std::make_unique<Enemy>(settings.enemyHp, settings.enemyDamage, settings.enemyRange,1);
-                sf::Vector2i pos = enemyPositions[i % enemyPositions.size()];
-                enemy->setBoardPosition(pos, map.getTileScaleX(), map.getTileScaleY());
+
+            for (int e = 0; e < settings.enemyCount; ++e) {
+                auto enemy = std::make_unique<Enemy>(settings.enemyHp, settings.enemyDamage, settings.enemyRange, 1);
+                auto enemyPos = getRandomSpawnPos(occupiedPositions, mapW, mapH, map);
+                occupiedPositions.push_back(enemyPos);
+                enemy->setBoardPosition(enemyPos, skala_x, skala_y);
                 units.push_back(std::move(enemy));
             }
+
+            selectedUnit = 0;
 
             menuState = MenuState::InGame;
         }
