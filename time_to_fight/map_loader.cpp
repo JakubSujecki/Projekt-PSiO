@@ -80,7 +80,7 @@ bool Map_Loader::isWalkable(int x, int y) const
     if (y < 0 || y >= mapa.size() || x < 0 || x >= mapa[0].size())
         return false;
     char znak = mapa[y][x];
-    if (znak == 'T' || znak == 'P')
+    if (znak == 'T' || znak == 'P'||znak=='b'||znak=='B')
         return true;
     return false;
 }
