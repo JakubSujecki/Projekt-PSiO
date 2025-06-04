@@ -44,6 +44,7 @@ Game::Game()
     createMainMenu();
     createMapAndDifficultyMenu();
     units.clear();
+    loadScores();
 /*
     auto knight = std::make_unique<Knight>();
     knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
@@ -139,7 +140,17 @@ void Game::loadGame() {
         units.push_back(std::move(unit));
     }
 }
+void Game::saveScores() {
+    std::ofstream file("scores.txt");
+    if (!file.is_open()) return;
+    file << wins << " " << defeats << std::endl;
+}
 
+void Game::loadScores() {
+    std::ifstream file("scores.txt");
+    if (!file.is_open()) return;
+    file >> wins >> defeats;
+}
 
     void Game::run(){
         sf::Clock clock;
@@ -177,6 +188,11 @@ void Game::loadGame() {
                     break;
                 case MenuState::MapAndDifficultySelect:
                     handleMapAndDifficultyEvents(event);
+                    break;
+                case MenuState::Scoreboard:
+                    if (backButton.isClicked(event, window)) {
+                        menuState = MenuState::MainMenu;
+                    }
                     break;
                 case MenuState::InGame:
                     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
@@ -321,6 +337,9 @@ void Game::loadGame() {
                 startGameButton.update(window);
                 drawMapAndDifficultyMenu();
                 break;
+            case MenuState::Scoreboard:
+                drawScoreboard();
+                break;
             case MenuState::InGame:
                 map.draw(window);
                 if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit] && !units[selectedUnit]->getHasMovedThisTurn()){
@@ -448,6 +467,7 @@ void Game::loadGame() {
                     loadGame();
                     menuState = MenuState::InGame;
                 }
+                if (i == 2) menuState = MenuState::Scoreboard;
                 if (i == 3) window.close();
             }
         }
@@ -656,12 +676,39 @@ void Game::loadGame() {
 
         if (!enemyLeft && gameState == GameState::Playing) {
             gameState = GameState::Victory;
+            wins++;
+            saveScores();
             endGameClock.restart();
         } else if (!playerLeft && gameState == GameState::Playing) {
             gameState = GameState::Defeat;
+            defeats++;
+            saveScores();
             endGameClock.restart();
         }
     }
+    void Game::drawScoreboard() {
+        window.draw(menuBackgroundSprite);
+        window.draw(gameTitleText);
+
+        sf::Text winsText;
+        winsText.setFont(Button::font);
+        winsText.setCharacterSize(36);
+        winsText.setString("Wygrane: " + std::to_string(wins));
+        winsText.setFillColor(sf::Color::Green);
+        winsText.setPosition(300, 200);
+        window.draw(winsText);
+
+        sf::Text defeatsText;
+        defeatsText.setFont(Button::font);
+        defeatsText.setCharacterSize(36);
+        defeatsText.setString("Przegrane: " + std::to_string(defeats));
+        defeatsText.setFillColor(sf::Color::Red);
+        defeatsText.setPosition(300, 260);
+        window.draw(defeatsText);
+
+        backButton.draw(window);
+    }
+
 
     /*void Game::change_map(const std::string& mapa){
         aktualna_mapa=mapa;

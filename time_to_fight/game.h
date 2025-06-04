@@ -15,7 +15,8 @@
 enum class MenuState {
     MainMenu,
     MapAndDifficultySelect,
-    InGame
+    InGame,
+    Scoreboard
 };
 
 class Game
@@ -38,7 +39,7 @@ private:
     void createMainMenu();
     void drawMainMenu();
     void handleMenuEvents(const sf::Event& event);
-
+    void drawScoreboard();
 
     std::vector<Button> mapButtons;
     std::vector<Button> difficultyButtons;
@@ -81,6 +82,11 @@ private:
     GameState gameState = GameState::Playing;
     sf::Clock endGameClock;
     void checkGameEnd();
+
+    int wins = 0;
+    int defeats = 0;
+    void saveScores();
+    void loadScores();
 };
 
 
