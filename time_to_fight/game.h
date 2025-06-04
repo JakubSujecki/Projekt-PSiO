@@ -59,6 +59,16 @@ private:
     int currentPlayerTurn = 0;
     Difficulty selectedDifficultyLevel = Difficulty::Easy;
 
+    sf::Texture hpBonusTexture;
+    sf::Sprite hpBonusSprite;
+    sf::Vector2i hpBonusPos;
+    bool hpBonusVisible = false;
+
+    sf::Texture moveBonusTexture;
+    sf::Sprite moveBonusSprite;
+    sf::Vector2i moveBonusPos;
+    bool moveBonusVisible = false;
+
     struct DamagePopup {
         sf::Vector2f position;
         std::string text;

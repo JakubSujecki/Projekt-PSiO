@@ -262,6 +262,31 @@ void Game::loadScores() {
                                         unit->setHasMovedThisTurn(true);
                                         unit->setSelected(false);
                                         selectedUnit = -1;
+
+                                        if (hpBonusVisible) {
+                                            sf::Vector2i newPos = unit->getBoardPosition();
+                                            if (newPos == hpBonusPos && unit->getOwner() == 0) {
+                                                unit->setHp(unit->getHp() + 20);
+                                                hpBonusVisible = false;
+                                                popups.push_back(DamagePopup(
+                                                    unit->getPosition() + sf::Vector2f(0, -10),
+                                                    "+20HP", sf::Color::Green
+                                                    ));
+                                            }
+                                        }
+                                        if (moveBonusVisible) {
+                                            sf::Vector2i newPos = unit->getBoardPosition();
+                                            if (newPos == moveBonusPos && unit->getOwner() == 0) {
+                                                unit->setHasMovedThisTurn(false);
+                                                moveBonusVisible = false;
+                                                popups.push_back(DamagePopup(
+                                                    unit->getPosition() + sf::Vector2f(0, -40),
+                                                    "+1", sf::Color::Blue
+                                                    ));
+
+                                            }
+                                        }
+
                                     }
                                 }
 
@@ -342,6 +367,24 @@ void Game::loadScores() {
                 break;
             case MenuState::InGame:
                 map.draw(window);
+
+                if (hpBonusVisible) {
+                    float skala_x = map.getTileScaleX();
+                    float skala_y = map.getTileScaleY();
+                    hpBonusSprite.setScale(skala_x*0.5f, skala_y*0.5f);
+                    hpBonusSprite.setPosition(hpBonusPos.x * 32 * skala_x, hpBonusPos.y * 32 * skala_y);
+                    window.draw(hpBonusSprite);
+                }
+
+                if (moveBonusVisible) {
+                    float skala_x = map.getTileScaleX();
+                    float skala_y = map.getTileScaleY();
+                    moveBonusSprite.setScale(skala_x*0.5f, skala_y*0.5f);
+                    moveBonusSprite.setPosition(moveBonusPos.x * 32 * skala_x, moveBonusPos.y * 32 * skala_y);
+                    window.draw(moveBonusSprite);
+                }
+
+
                 if (selectedUnit >= 0 && selectedUnit < units.size() && units[selectedUnit] && !units[selectedUnit]->getHasMovedThisTurn()){
                 sf::Vector2i pos = units[selectedUnit]->getBoardPosition();
                 int mapW = map.getMapWidth();
@@ -565,6 +608,28 @@ void Game::loadScores() {
             }
 
             selectedUnit = 0;
+
+            std::vector<sf::Vector2i> forbidden = occupiedPositions;
+            hpBonusPos = getRandomSpawnPos(forbidden, mapW, mapH, map);
+            hpBonusVisible = true;
+            if (!hpBonusTexture.loadFromFile("hp.png")) {
+                std::cout << "Nie mozna zaladować tekstury bonusu HP!"<<std::endl;
+            }
+            hpBonusSprite.setTexture(hpBonusTexture);
+            hpBonusSprite.setScale(skala_x, skala_y);
+            hpBonusSprite.setPosition(hpBonusPos.x * 32 * skala_x, hpBonusPos.y * 32 * skala_y);
+
+            std::vector<sf::Vector2i> forbiddenMove = occupiedPositions;
+            forbiddenMove.push_back(hpBonusPos);
+            moveBonusPos = getRandomSpawnPos(forbiddenMove, mapW, mapH, map);
+            moveBonusVisible = true;
+            if (!moveBonusTexture.loadFromFile("move.png")) {
+                std::cout << "Nie mozna zaladować tekstury bonusu ruchu"<<std::endl;
+            }
+            moveBonusSprite.setTexture(moveBonusTexture);
+            moveBonusSprite.setScale(skala_x, skala_y);
+            moveBonusSprite.setPosition(moveBonusPos.x * 32 * skala_x, moveBonusPos.y * 32 * skala_y);
+
 
             menuState = MenuState::InGame;
         }
