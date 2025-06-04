@@ -612,7 +612,7 @@ void Game::loadScores() {
             std::vector<sf::Vector2i> forbidden = occupiedPositions;
             hpBonusPos = getRandomSpawnPos(forbidden, mapW, mapH, map);
             hpBonusVisible = true;
-            if (!hpBonusTexture.loadFromFile("hp.png")) {
+            if (!hpBonusTexture.loadFromFile("hp_bonus.png")) {
                 std::cout << "Nie mozna zaladować tekstury bonusu HP!"<<std::endl;
             }
             hpBonusSprite.setTexture(hpBonusTexture);
@@ -623,7 +623,7 @@ void Game::loadScores() {
             forbiddenMove.push_back(hpBonusPos);
             moveBonusPos = getRandomSpawnPos(forbiddenMove, mapW, mapH, map);
             moveBonusVisible = true;
-            if (!moveBonusTexture.loadFromFile("move.png")) {
+            if (!moveBonusTexture.loadFromFile("move_bonus.png")) {
                 std::cout << "Nie mozna zaladować tekstury bonusu ruchu"<<std::endl;
             }
             moveBonusSprite.setTexture(moveBonusTexture);
