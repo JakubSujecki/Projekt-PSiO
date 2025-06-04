@@ -371,7 +371,7 @@ void Game::loadScores() {
                 if (hpBonusVisible) {
                     float skala_x = map.getTileScaleX();
                     float skala_y = map.getTileScaleY();
-                    hpBonusSprite.setScale(skala_x*0.5f, skala_y*0.5f);
+                    hpBonusSprite.setScale(skala_x*0.3f, skala_y*0.3f);
                     hpBonusSprite.setPosition(hpBonusPos.x * 32 * skala_x, hpBonusPos.y * 32 * skala_y);
                     window.draw(hpBonusSprite);
                 }
@@ -379,7 +379,7 @@ void Game::loadScores() {
                 if (moveBonusVisible) {
                     float skala_x = map.getTileScaleX();
                     float skala_y = map.getTileScaleY();
-                    moveBonusSprite.setScale(skala_x*0.5f, skala_y*0.5f);
+                    moveBonusSprite.setScale(skala_x*0.3f, skala_y*0.3f);
                     moveBonusSprite.setPosition(moveBonusPos.x * 32 * skala_x, moveBonusPos.y * 32 * skala_y);
                     window.draw(moveBonusSprite);
                 }
