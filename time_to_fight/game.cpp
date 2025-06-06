@@ -27,9 +27,18 @@ Game::Game()
     mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350))
 {
     if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {
-        std::cout << "Nie można załadować tła menu!" << std::endl;
+        std::cout << "Nie mozna zaladować tla menu!" << std::endl;
     }
     menuBackgroundSprite.setTexture(menuBackgroundTexture);
+
+    if (!knightTexture.loadFromFile("knight_attack.png"))
+        std::cout << "Nie mozna zaladowac knight_attack.png!" << std::endl;
+    if (!mageTexture.loadFromFile("mage_attack.png"))
+        std::cout << "Nie mozna zaladowac mage_attack.png!" << std::endl;
+    if (!archerTexture.loadFromFile("archer_attack.png"))
+        std::cout << "Nie mozna zaladowac archer_attack.png!" << std::endl;
+    if (!enemyTexture.loadFromFile("enemy_attack.png"))
+        std::cout << "Nie mozna zaladowac enemy_attack.png!" << std::endl;
 
     gameTitleText.setFont(Button::font);
     gameTitleText.setString("Time to Fight");
@@ -194,6 +203,12 @@ void Game::loadScores() {
                         menuState = MenuState::MainMenu;
                     }
                     break;
+                case MenuState::Instruction:
+                    if (backButton.isClicked(event, window)) {
+                        menuState = MenuState::MainMenu;
+                    }
+                    break;
+
                 case MenuState::InGame:
                     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                         sf::Vector2i mousePixelPos = sf::Mouse::getPosition(window);
@@ -365,6 +380,9 @@ void Game::loadScores() {
             case MenuState::Scoreboard:
                 drawScoreboard();
                 break;
+            case MenuState::Instruction:
+                drawInstruction();
+                break;
             case MenuState::InGame:
                 map.draw(window);
 
@@ -494,7 +512,8 @@ void Game::loadScores() {
         menuButtons.emplace_back("Nowa gra", sf::Vector2f(200, 50), sf::Vector2f(300, 150));
         menuButtons.emplace_back("Wczytaj gre", sf::Vector2f(200, 50), sf::Vector2f(300, 220));
         menuButtons.emplace_back("Tablica wynikow", sf::Vector2f(200, 50), sf::Vector2f(300, 290));
-        menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(300, 360));
+        menuButtons.emplace_back("Instrukcja", sf::Vector2f(200, 50), sf::Vector2f(300, 360));
+        menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(300, 430));
     }
     void Game::drawMainMenu() {
         window.draw(menuBackgroundSprite);
@@ -511,7 +530,8 @@ void Game::loadScores() {
                     menuState = MenuState::InGame;
                 }
                 if (i == 2) menuState = MenuState::Scoreboard;
-                if (i == 3) window.close();
+                if (i == 3) menuState = MenuState::Instruction;
+                if (i == 4) window.close();
             }
         }
     }
@@ -613,7 +633,7 @@ void Game::loadScores() {
             hpBonusPos = getRandomSpawnPos(forbidden, mapW, mapH, map);
             hpBonusVisible = true;
             if (!hpBonusTexture.loadFromFile("hp_bonus.png")) {
-                std::cout << "Nie mozna zaladować tekstury bonusu HP!"<<std::endl;
+                std::cout << "Nie mozna zaladowac tekstury bonusu HP!"<<std::endl;
             }
             hpBonusSprite.setTexture(hpBonusTexture);
             hpBonusSprite.setScale(skala_x, skala_y);
@@ -624,7 +644,7 @@ void Game::loadScores() {
             moveBonusPos = getRandomSpawnPos(forbiddenMove, mapW, mapH, map);
             moveBonusVisible = true;
             if (!moveBonusTexture.loadFromFile("move_bonus.png")) {
-                std::cout << "Nie mozna zaladować tekstury bonusu ruchu"<<std::endl;
+                std::cout << "Nie mozna zaladowac tekstury bonusu ruchu"<<std::endl;
             }
             moveBonusSprite.setTexture(moveBonusTexture);
             moveBonusSprite.setScale(skala_x, skala_y);
@@ -755,6 +775,16 @@ void Game::loadScores() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);
 
+
+        float tlo_x = 220;
+        float tlo_y = 200;
+        float tlo_szer = 360;
+        float tlo_wys = 110;
+        sf::RectangleShape tlo(sf::Vector2f(tlo_szer, tlo_wys));
+        tlo.setPosition(tlo_x, tlo_y);
+        tlo.setFillColor(sf::Color(200, 200, 200, 230));
+        window.draw(tlo);
+
         sf::Text winsText;
         winsText.setFont(Button::font);
         winsText.setCharacterSize(36);
@@ -773,6 +803,71 @@ void Game::loadScores() {
 
         backButton.draw(window);
     }
+    void Game::drawInstruction() {
+        window.draw(menuBackgroundSprite);
+        window.draw(gameTitleText);
+        float tlo_x = 50;
+        float tlo_y = 110;
+        float tlo_szer = 680;
+        float tlo_wys = 380;
+        sf::RectangleShape tloInstr(sf::Vector2f(tlo_szer, tlo_wys));
+        tloInstr.setPosition(tlo_x, tlo_y);
+        tloInstr.setFillColor(sf::Color(200, 200, 200, 230));
+
+        window.draw(tloInstr);
+
+        sf::Text instr;
+        instr.setFont(Button::font);
+        instr.setCharacterSize(18);
+        instr.setFillColor(sf::Color::Black);
+        instr.setString("Celem gry jest pokonanie wszystkich przeciwnikow.\n"
+                        "Kazdy z graczy (mage, knight, archer) ma mozliwosc jednego ruchu w turze.\n"
+                        "Po kliknieciu na wybranego gracza lub wybraniu poprzez klawisze 1,2,3\npodswietlaja sie pola z mozliwym wykonaniem akcji.\n"
+                        "Pole zolte oznacza mozliwosc ruchu, poprzez nacisniecie lewego przycisku myszy.\n"
+                        "Gracz enemy podswietlony na czerwono oznacza mozliwosc ataku,\nprawym przyciskiem myszy.\n"
+                        "Gracz ma mozliwosc zbierania bonusow- hp oraz dodatkowy ruch w turze.\n"
+                        "Celem gracza jest wyeliminowanie wszystkich enemy.\n"
+                        "Po wykonaniu wszystkich ruchow w turze, gracz naciska przycisk 'Zakoncz ture'\ni nastepuje tura enemy.\n"
+                        "\nWroc do menu przyciskiem Powrot.");
+
+        instr.setPosition(55, 120);
+        window.draw(instr);
+        sf::Vector2i spriteSize(32, 32);
+        float spriteStartX = 80;
+        float spriteY = 410;
+        float labelY = spriteY + 50;
+
+        std::vector<std::pair<sf::Texture*, std::string>> icons = {
+            { &knightTexture, "Knight" },
+            { &mageTexture,   "Mage" },
+            { &archerTexture, "Archer" },
+            { &enemyTexture,  "Enemy" }
+        };
+
+        for (size_t i = 0; i < icons.size(); ++i) {
+            sf::Sprite sprite;
+            sprite.setTexture(*icons[i].first);
+            sprite.setTextureRect(sf::IntRect(0, 0, spriteSize.x, spriteSize.y));
+            sprite.setScale(1.7f, 1.7f);
+            float offsetX = spriteStartX + i * (spriteSize.x * 2.3f);
+            sprite.setPosition(offsetX, spriteY);
+            window.draw(sprite);
+
+            sf::Text label;
+            label.setFont(Button::font);
+            label.setCharacterSize(17);
+            label.setFillColor(sf::Color::Black);
+            label.setString(icons[i].second);
+            sf::FloatRect labelRect = label.getLocalBounds();
+            label.setOrigin(labelRect.width / 2, 0);
+            label.setPosition(offsetX + spriteSize.x * 0.85f, labelY);
+            window.draw(label);
+        }
+
+
+        backButton.draw(window);
+    }
+
 
 
     /*void Game::change_map(const std::string& mapa){

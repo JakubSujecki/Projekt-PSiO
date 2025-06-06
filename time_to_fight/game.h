@@ -16,7 +16,8 @@ enum class MenuState {
     MainMenu,
     MapAndDifficultySelect,
     InGame,
-    Scoreboard
+    Scoreboard,
+    Instruction
 };
 
 class Game
@@ -40,6 +41,13 @@ private:
     void drawMainMenu();
     void handleMenuEvents(const sf::Event& event);
     void drawScoreboard();
+    void drawInstruction();
+
+    sf::Texture knightTexture;
+    sf::Texture mageTexture;
+    sf::Texture archerTexture;
+    sf::Texture enemyTexture;
+
 
     std::vector<Button> mapButtons;
     std::vector<Button> difficultyButtons;
