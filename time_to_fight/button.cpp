@@ -7,13 +7,15 @@ sf::Font Button::font;
 Button::Button(const std::string& label, sf::Vector2f size, sf::Vector2f position) {
     shape.setSize(size);
     shape.setPosition(position);
-    baseColor = sf::Color(200, 200, 200);
-    hoverColor = sf::Color(150, 150, 255);
+    baseColor = sf::Color(60,60, 60);
+    hoverColor = sf::Color(100, 100, 100);
+    shape.setOutlineThickness(3);
+    shape.setOutlineColor(sf::Color::White);
     shape.setFillColor(baseColor);
 
     text.setFont(font);
     text.setString(label);
-    text.setCharacterSize(28);
+    text.setCharacterSize(14);
     text.setFillColor(sf::Color::Black);
 
     sf::FloatRect textRect = text.getLocalBounds();

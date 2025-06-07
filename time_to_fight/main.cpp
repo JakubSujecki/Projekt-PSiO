@@ -6,7 +6,7 @@ using namespace std;
 
 int main()
 {
-    if (!Button::loadGlobalFont("arial.ttf")) {
+    if (!Button::loadGlobalFont("PressStart2P-Regular.ttf")) {
         std::cout << "Nie można załadować czcionki!" << std::endl;
         return 1;
     }

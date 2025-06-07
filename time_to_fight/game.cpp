@@ -42,7 +42,7 @@ Game::Game()
 
     gameTitleText.setFont(Button::font);
     gameTitleText.setString("Time to Fight");
-    gameTitleText.setCharacterSize(64);
+    gameTitleText.setCharacterSize(48);
     gameTitleText.setFillColor(sf::Color::Black);
     sf::FloatRect titleRect = gameTitleText.getLocalBounds();
     gameTitleText.setOrigin(titleRect.left + titleRect.width / 2, titleRect.top + titleRect.height / 2);
@@ -508,12 +508,13 @@ void Game::loadScores() {
     }
     }
     void Game::createMainMenu() {
+        float centerX = 800.f / 2.f - 100.f;
         menuButtons.clear();
-        menuButtons.emplace_back("Nowa gra", sf::Vector2f(200, 50), sf::Vector2f(300, 150));
-        menuButtons.emplace_back("Wczytaj gre", sf::Vector2f(200, 50), sf::Vector2f(300, 220));
-        menuButtons.emplace_back("Tablica wynikow", sf::Vector2f(200, 50), sf::Vector2f(300, 290));
-        menuButtons.emplace_back("Instrukcja", sf::Vector2f(200, 50), sf::Vector2f(300, 360));
-        menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(300, 430));
+        menuButtons.emplace_back("Nowa gra", sf::Vector2f(200, 50), sf::Vector2f(centerX, 150));
+        menuButtons.emplace_back("Wczytaj gre", sf::Vector2f(200, 50), sf::Vector2f(centerX, 220));
+        menuButtons.emplace_back("Tablica wynikow", sf::Vector2f(200, 50), sf::Vector2f(centerX, 290));
+        menuButtons.emplace_back("Instrukcja", sf::Vector2f(200, 50), sf::Vector2f(centerX, 360));
+        menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(centerX, 430));
     }
     void Game::drawMainMenu() {
         window.draw(menuBackgroundSprite);
@@ -776,29 +777,36 @@ void Game::loadScores() {
         window.draw(gameTitleText);
 
 
-        float tlo_x = 220;
-        float tlo_y = 200;
-        float tlo_szer = 360;
-        float tlo_wys = 110;
+        float tlo_x = 100;
+        float tlo_y = 150;
+        float tlo_szer = 600;
+        float tlo_wys = 200;
         sf::RectangleShape tlo(sf::Vector2f(tlo_szer, tlo_wys));
         tlo.setPosition(tlo_x, tlo_y);
-        tlo.setFillColor(sf::Color(200, 200, 200, 230));
+        tlo.setFillColor(sf::Color(60, 60, 60, 230));
+        tlo.setOutlineThickness(2);
+        tlo.setOutlineColor(sf::Color::White);
         window.draw(tlo);
 
         sf::Text winsText;
         winsText.setFont(Button::font);
-        winsText.setCharacterSize(36);
+        winsText.setCharacterSize(32);
         winsText.setString("Wygrane: " + std::to_string(wins));
         winsText.setFillColor(sf::Color::Green);
-        winsText.setPosition(300, 200);
+        winsText.setOutlineColor(sf::Color::Black);
+        winsText.setOutlineThickness(2);
+        winsText.setPosition(tlo_x + 50, tlo_y + 40);
+
         window.draw(winsText);
 
         sf::Text defeatsText;
         defeatsText.setFont(Button::font);
-        defeatsText.setCharacterSize(36);
+        defeatsText.setCharacterSize(32);
         defeatsText.setString("Przegrane: " + std::to_string(defeats));
         defeatsText.setFillColor(sf::Color::Red);
-        defeatsText.setPosition(300, 260);
+        defeatsText.setOutlineColor(sf::Color::Black);
+        defeatsText.setOutlineThickness(2);
+        defeatsText.setPosition(tlo_x + 50, tlo_y + 100);
         window.draw(defeatsText);
 
         backButton.draw(window);
@@ -806,35 +814,39 @@ void Game::loadScores() {
     void Game::drawInstruction() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);
-        float tlo_x = 50;
-        float tlo_y = 110;
-        float tlo_szer = 680;
-        float tlo_wys = 380;
+        float tlo_x = 70;
+        float tlo_y = 140;
+        float tlo_szer = 660;
+        float tlo_wys = 360;
         sf::RectangleShape tloInstr(sf::Vector2f(tlo_szer, tlo_wys));
         tloInstr.setPosition(tlo_x, tlo_y);
-        tloInstr.setFillColor(sf::Color(200, 200, 200, 230));
-
+        tloInstr.setFillColor(sf::Color(60, 60, 60, 230));
+        tloInstr.setOutlineThickness(3);
+        tloInstr.setOutlineColor(sf::Color::White);
         window.draw(tloInstr);
 
         sf::Text instr;
         instr.setFont(Button::font);
-        instr.setCharacterSize(18);
+        instr.setCharacterSize(13);
         instr.setFillColor(sf::Color::Black);
-        instr.setString("Celem gry jest pokonanie wszystkich przeciwnikow.\n"
-                        "Kazdy z graczy (mage, knight, archer) ma mozliwosc jednego ruchu w turze.\n"
-                        "Po kliknieciu na wybranego gracza lub wybraniu poprzez klawisze 1,2,3\npodswietlaja sie pola z mozliwym wykonaniem akcji.\n"
-                        "Pole zolte oznacza mozliwosc ruchu, poprzez nacisniecie lewego przycisku myszy.\n"
-                        "Gracz enemy podswietlony na czerwono oznacza mozliwosc ataku,\nprawym przyciskiem myszy.\n"
-                        "Gracz ma mozliwosc zbierania bonusow- hp oraz dodatkowy ruch w turze.\n"
-                        "Celem gracza jest wyeliminowanie wszystkich enemy.\n"
-                        "Po wykonaniu wszystkich ruchow w turze, gracz naciska przycisk 'Zakoncz ture'\ni nastepuje tura enemy.\n"
-                        "\nWroc do menu przyciskiem Powrot.");
-
-        instr.setPosition(55, 120);
+        instr.setString(
+            "Celem gry jest pokonanie wszystkich przeciwnikow.\n\n"
+            "Kazda jednostka (Mage, Knight, Archer)\nmoze wykonac jeden ruch w turze.\n"
+            "Wybierz jednostke klikajac na nia\nlub naciskajac klawisze 1, 2 lub 3.\n"
+            "Zolte pola wskazuja mozliwe ruchy.\n"
+            "Czerwone pola oznaczaja atak.\n\n"
+            "Zbieraj bonusy:\n"
+            " - zielony (HP): +20 punktow zdrowia,\n"
+            " - niebieski (Ruch): dodatkowy ruch w tej turze.\n\n"
+            "Po ruchach kliknij 'Zakoncz ture'\nrozpocznie sie tura przeciwnika.\n"
+            "Gra konczy sie, gdy wyeliminujesz wszystkich\nwrogow lub stracisz wszystkie\n"
+            "swoje jednostki."
+            );
+        instr.setPosition(tlo_x + 20, tlo_y + 20);
         window.draw(instr);
         sf::Vector2i spriteSize(32, 32);
-        float spriteStartX = 80;
-        float spriteY = 410;
+        float spriteStartX = 100;
+        float spriteY = tlo_y + tlo_wys - 80;
         float labelY = spriteY + 50;
 
         std::vector<std::pair<sf::Texture*, std::string>> icons = {
@@ -848,8 +860,8 @@ void Game::loadScores() {
             sf::Sprite sprite;
             sprite.setTexture(*icons[i].first);
             sprite.setTextureRect(sf::IntRect(0, 0, spriteSize.x, spriteSize.y));
-            sprite.setScale(1.7f, 1.7f);
-            float offsetX = spriteStartX + i * (spriteSize.x * 2.3f);
+            sprite.setScale(1.6f, 1.6f);
+            float offsetX = spriteStartX + i * 150;
             sprite.setPosition(offsetX, spriteY);
             window.draw(sprite);
 
@@ -860,7 +872,7 @@ void Game::loadScores() {
             label.setString(icons[i].second);
             sf::FloatRect labelRect = label.getLocalBounds();
             label.setOrigin(labelRect.width / 2, 0);
-            label.setPosition(offsetX + spriteSize.x * 0.85f, labelY);
+            label.setPosition(offsetX + spriteSize.x * 0.8f, labelY);
             window.draw(label);
         }
 
