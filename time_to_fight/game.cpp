@@ -510,11 +510,11 @@ void Game::loadScores() {
     void Game::createMainMenu() {
         float centerX = 800.f / 2.f - 100.f;
         menuButtons.clear();
-        menuButtons.emplace_back("Nowa gra", sf::Vector2f(200, 50), sf::Vector2f(centerX, 150));
-        menuButtons.emplace_back("Wczytaj gre", sf::Vector2f(200, 50), sf::Vector2f(centerX, 220));
-        menuButtons.emplace_back("Tablica wynikow", sf::Vector2f(200, 50), sf::Vector2f(centerX, 290));
-        menuButtons.emplace_back("Instrukcja", sf::Vector2f(200, 50), sf::Vector2f(centerX, 360));
-        menuButtons.emplace_back("Wyjscie", sf::Vector2f(200, 50), sf::Vector2f(centerX, 430));
+        menuButtons.emplace_back("Nowa gra", sf::Vector2f(215, 50), sf::Vector2f(centerX, 150));
+        menuButtons.emplace_back("Wczytaj gre", sf::Vector2f(215, 50), sf::Vector2f(centerX, 220));
+        menuButtons.emplace_back("Tablica wynikow", sf::Vector2f(215, 50), sf::Vector2f(centerX, 290));
+        menuButtons.emplace_back("Instrukcja", sf::Vector2f(215, 50), sf::Vector2f(centerX, 360));
+        menuButtons.emplace_back("Wyjscie", sf::Vector2f(215, 50), sf::Vector2f(centerX, 430));
     }
     void Game::drawMainMenu() {
         window.draw(menuBackgroundSprite);
