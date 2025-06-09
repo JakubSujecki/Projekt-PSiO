@@ -24,7 +24,7 @@ sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int m
 
 Game::Game()
     :window(sf::VideoMode(800, 680), "Time to fight"),
-    mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(180, 50), sf::Vector2f(260, 350))
+    mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(240, 50), sf::Vector2f(280, 350))
 {
     if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {
         std::cout << "Nie mozna zaladować tla menu!" << std::endl;
@@ -538,14 +538,14 @@ void Game::loadScores() {
     }
     void Game::createMapAndDifficultyMenu() {
         mapButtons.clear();
-        mapButtons.emplace_back("Mapa 1", sf::Vector2f(150, 40), sf::Vector2f(150, 120));
-        mapButtons.emplace_back("Mapa 2", sf::Vector2f(150, 40), sf::Vector2f(150, 180));
-        mapButtons.emplace_back("Mapa 3", sf::Vector2f(150, 40), sf::Vector2f(150, 240));
+        mapButtons.emplace_back("Mapa 1", sf::Vector2f(150, 40), sf::Vector2f(210, 130));
+        mapButtons.emplace_back("Mapa 2", sf::Vector2f(150, 40), sf::Vector2f(210, 190));
+        mapButtons.emplace_back("Mapa 3", sf::Vector2f(150, 40), sf::Vector2f(210, 250));
 
         difficultyButtons.clear();
-        difficultyButtons.emplace_back("Latwy", sf::Vector2f(120, 40), sf::Vector2f(400, 120));
-        difficultyButtons.emplace_back("Normalny", sf::Vector2f(120, 40), sf::Vector2f(400, 180));
-        difficultyButtons.emplace_back("Trudny", sf::Vector2f(120, 40), sf::Vector2f(400, 240));
+        difficultyButtons.emplace_back("Latwy", sf::Vector2f(150, 40), sf::Vector2f(440, 130));
+        difficultyButtons.emplace_back("Normalny", sf::Vector2f(150, 40), sf::Vector2f(440, 190));
+        difficultyButtons.emplace_back("Trudny", sf::Vector2f(150, 40), sf::Vector2f(440, 250));
 
         backButton = Button("Powrot", sf::Vector2f(140, 40), sf::Vector2f(30, 500));
 
@@ -875,8 +875,7 @@ void Game::loadScores() {
             label.setPosition(offsetX + spriteSize.x * 0.8f, labelY);
             window.draw(label);
         }
-
-
+        backButton = Button("Powrot", sf::Vector2f(180, 50), sf::Vector2f(310, 590));
         backButton.draw(window);
     }
 
