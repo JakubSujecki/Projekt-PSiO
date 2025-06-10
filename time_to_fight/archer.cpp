@@ -2,7 +2,7 @@
 #include <iostream>
 #include "enemy.h"
 
-Archer::Archer() : Unit(10, 14,3,0) {//90
+Archer::Archer() : Unit(90, 14,3,0) {
     if (!texture.loadFromFile("archer.png")) {
         std::cout << "Nie można załadować tekstury Archera!\n";
     }

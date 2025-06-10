@@ -4,8 +4,6 @@
 #include <random>
 #include <algorithm>
 
-//#include <SFML/Graphics.hpp>
-//#include <SFML/Window.hpp>
 sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int mapWidth, int mapHeight, Map_Loader& map) {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -23,7 +21,7 @@ sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int m
 }
 
 Game::Game()
-    :window(sf::VideoMode(800, 680), "Time to fight"),
+    :window(sf::VideoMode(800, 680), "Time to fight", sf::Style::Titlebar | sf::Style::Close),
     mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(240, 50), sf::Vector2f(280, 350))
 {
     if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {

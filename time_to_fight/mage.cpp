@@ -2,7 +2,7 @@
 #include "iostream"
 #include "enemy.h"
 
-Mage::Mage() : Unit(10, 24,2,0) {//70
+Mage::Mage() : Unit(70, 24,2,0) {
     if (!texture.loadFromFile("mage.png")) {
         std::cout << "Nie można załadować tekstury Mage!\n";
     }

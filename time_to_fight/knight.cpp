@@ -1,7 +1,7 @@
 #include "knight.h"
 #include "iostream"
 #include "enemy.h"
-Knight::Knight() : Unit(150, 20,1,0) {//150
+Knight::Knight() : Unit(150, 20,1,0) {
     if (!texture.loadFromFile("knight.png")) {
         std::cout << "Nie można załadować tekstury Knighta!\n";
     }
