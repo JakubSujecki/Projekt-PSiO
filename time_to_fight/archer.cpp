@@ -3,6 +3,7 @@
 #include "enemy.h"
 
 Archer::Archer() : Unit(90, 14,3,0) {
+    //ładowanie tekstur
     if (!texture.loadFromFile("archer.png")) {
         std::cout << "Nie można załadować tekstury Archera!\n";
     }
@@ -35,14 +36,16 @@ Archer::Archer(int hp,int damage,int range) : Unit(hp,damage,range)  {
     attackTotalFrames = 4;
 }
 Archer::~Archer() {}
+//sprawdzenie możliwości ataku
 bool Archer::canAttack(const Unit& target) const {
     return dynamic_cast<const Enemy*>(&target) != nullptr && isInRange(target);
 }
-
+//atak jednostki
 void Archer::attack(Unit& target) {
     if (canAttack(target)) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+//sprawdzenie typu jednostki
 std::string Archer::getType() const { return "Archer"; }
 

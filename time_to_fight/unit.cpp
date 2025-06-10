@@ -48,23 +48,25 @@ void Unit::setDamage(int newDamage) { damage = newDamage; }
 int Unit::getRange() const { return range; }
 void Unit::setRange(int newRange) { range = newRange; }
 
-
+//sprawdzenie czy dana postać żyje
 bool Unit::isDead() const { return hp <= 0; }
-
+//sprawdzenie czy postać jest w zasięgu
 bool Unit::isInRange(const Unit& target) const {
     int dx = std::abs(this->boardPosition.x - target.boardPosition.x);
     int dy = std::abs(this->boardPosition.y - target.boardPosition.y);
     return (dx + dy) <= this->range;
 }
+//sprawdzenie czy postać ma możliwość ataku
 bool Unit::canAttack(const Unit& target) const {
     return isInRange(target);
 }
+//atak jednostki
 void Unit::attack(Unit& target) {
     if (canAttack(target)) {
         target.setHp(target.getHp() - this->damage);
     }
 }
-
+//poruszanie się jednostki
 void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, float skala_y) {
     int newX = boardPosition.x + dx;
     int newY = boardPosition.y + dy;
@@ -77,14 +79,14 @@ void Unit::move(int dx, int dy, int mapWidth, int mapHeight, float skala_x, floa
 }
 
 sf::Vector2i Unit::getBoardPosition() const { return boardPosition; }
-
+//ustawianie pozycji na mapie
 void Unit::setBoardPosition(sf::Vector2i pos, float skala_x, float skala_y) {
     boardPosition = pos;
     setOrigin(frameWidth / 2.f, frameHeight / 2.f);
     setPosition((boardPosition.x + 0.5f) * 32 * skala_x, (boardPosition.y + 0.5f) * 32 * skala_y);
     targetPixelPosition = getPosition();
 }
-
+//zmiana tekstur
 void Unit::update(float deltaTime) {
     if (isAttacking) {
         attackFrameCounter += deltaTime;
@@ -148,6 +150,7 @@ void Unit::update(float deltaTime) {
         setTextureRect(sf::IntRect(frameWidth, 0, frameWidth, frameHeight));
     }
 }
+//animacja die postaci
 void Unit::die() {
     isDying = true;
     isDeadAnimFinished = false;
@@ -156,7 +159,7 @@ void Unit::die() {
     setTexture(deathTexture);
     setTextureRect(sf::IntRect(0, 0, deathFrameWidth, deathFrameHeight));
 }
-
+//animacja ataku postaci
 void Unit::startAttackAnimation() {
     if (attackTotalFrames == 0) return;
     isAttacking = true;

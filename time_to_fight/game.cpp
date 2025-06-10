@@ -3,7 +3,7 @@
 #include <fstream>
 #include <random>
 #include <algorithm>
-
+//randomowe ustawianie postaci
 sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int mapWidth, int mapHeight, Map_Loader& map) {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -21,9 +21,10 @@ sf::Vector2i getRandomSpawnPos(const std::vector<sf::Vector2i>& forbidden, int m
 }
 
 Game::Game()
+    //tworzenie okna gry
     :window(sf::VideoMode(800, 680), "Time to fight", sf::Style::Titlebar | sf::Style::Close),
     mapButtons(), difficultyButtons(), startGameButton("Rozpocznij gre", sf::Vector2f(240, 50), sf::Vector2f(280, 350))
-{
+{   //ładowanie tła, czcionek i animacji
     if (!menuBackgroundTexture.loadFromFile("bg_10.png")) {
         std::cout << "Nie mozna zaladować tla menu!" << std::endl;
     }
@@ -51,13 +52,13 @@ Game::Game()
     createMainMenu();
     createMapAndDifficultyMenu();
     units.clear();
-
+    //pasek statusu w grze
     float statusBarY = window.getSize().y - 80;
     statusBarButtons.emplace_back("Zapisz", sf::Vector2f(130, 48), sf::Vector2f(30, statusBarY + 16));
     statusBarButtons.emplace_back("Powrot", sf::Vector2f(130, 48), sf::Vector2f(180, statusBarY + 16));
     statusBarButtons.emplace_back("Zakoncz ture", sf::Vector2f(170, 48), sf::Vector2f(330, statusBarY + 16));
 }
-
+//rysowanie higlightera możliwych ataków
 void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std::vector<std::unique_ptr<Unit>>& units, float skala_x, float skala_y) {
     if (!attacker) return;
     int range = attacker->getRange();
@@ -79,6 +80,7 @@ void Game::drawAttackTargets(sf::RenderWindow& window, Unit* attacker, const std
         }
     }
 }
+//zapis gry
 void Game::saveGame() {
     std::ofstream file("save.txt");
     if (!file.is_open()) return;
@@ -96,7 +98,7 @@ void Game::saveGame() {
              << unit->getHasMovedThisTurn() << std::endl;
     }
 }
-
+//wczytywanie gry
 void Game::loadGame() {
     std::ifstream file("save.txt");
     if (!file.is_open()) return;
@@ -129,12 +131,13 @@ void Game::loadGame() {
         units.push_back(std::move(unit));
     }
 }
+//zapis wyników
 void Game::saveScores() {
     std::ofstream file("scores.txt");
     if (!file.is_open()) return;
     file << wins << " " << defeats << std::endl;
 }
-
+//wczytywanie wyników
 void Game::loadScores() {
     std::ifstream file("scores.txt");
     if (!file.is_open()) return;
@@ -330,7 +333,7 @@ void Game::loadScores() {
                             }
                         }
                     }
-
+                //możliwość wyboru jednostki klawiszami 1,2,3
                 if (menuState == MenuState::InGame) {
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) selectedUnit = 0;
                     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) && units.size() > 1) selectedUnit = 1;
@@ -484,6 +487,7 @@ void Game::loadScores() {
         }
     }
     }
+    //tworzenie menu
     void Game::createMainMenu() {
         float centerX = 800.f / 2.f - 100.f;
         menuButtons.clear();
@@ -493,12 +497,14 @@ void Game::loadScores() {
         menuButtons.emplace_back("Instrukcja", sf::Vector2f(215, 50), sf::Vector2f(centerX, 360));
         menuButtons.emplace_back("Wyjscie", sf::Vector2f(215, 50), sf::Vector2f(centerX, 430));
     }
+    //rysowanie menu
     void Game::drawMainMenu() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);
         for (auto& btn : menuButtons)
             btn.draw(window);
     }
+    //obsługa przycisków w menu
     void Game::handleMenuEvents(const sf::Event& event) {
         for (size_t i = 0; i < menuButtons.size(); ++i) {
             if (menuButtons[i].isClicked(event, window)) {
@@ -513,6 +519,7 @@ void Game::loadScores() {
             }
         }
     }
+    //tworzenie menu poziomu trudności
     void Game::createMapAndDifficultyMenu() {
         mapButtons.clear();
         mapButtons.emplace_back("Mapa 1", sf::Vector2f(150, 40), sf::Vector2f(210, 130));
@@ -529,6 +536,7 @@ void Game::loadScores() {
         selectedMap = 0;
         selectedDifficulty = 0;
     }
+    //rysowanie menu wyboru mapy i poziomu trudności
     void Game::drawMapAndDifficultyMenu() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);
@@ -549,6 +557,7 @@ void Game::loadScores() {
         startGameButton.draw(window);
         backButton.draw(window);
     }
+    //obsługa poziomów trudności i postaci
     void Game::handleMapAndDifficultyEvents(const sf::Event& event) {
         for (size_t i = 0; i < mapButtons.size(); ++i) {
             if (mapButtons[i].isClicked(event, window))
@@ -636,6 +645,7 @@ void Game::loadScores() {
             menuState = MenuState::MainMenu;
         }    
     }
+    //AI przeciwnika
     void Game::processEnemyTurn() {
         int mapW = map.getMapWidth();
         int mapH = map.getMapHeight();
@@ -725,6 +735,7 @@ void Game::loadScores() {
             }
         }
     }
+    //sprawdzenie czy gra zakończyła się
     void Game::checkGameEnd() {
         if (menuState != MenuState::InGame) return;
         if (units.empty()) return;
@@ -749,6 +760,7 @@ void Game::loadScores() {
             endGameClock.restart();
         }
     }
+    //rysowanie tablicy wyników
     void Game::drawScoreboard() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);
@@ -788,6 +800,7 @@ void Game::loadScores() {
 
         backButton.draw(window);
     }
+    //rysowanie instrukcji gry
     void Game::drawInstruction() {
         window.draw(menuBackgroundSprite);
         window.draw(gameTitleText);

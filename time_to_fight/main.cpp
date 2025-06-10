@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include "game.h"
 using namespace std;
-
+//kod uruchamiający grę
 int main()
 {
     if (!Button::loadGlobalFont("PressStart2P-Regular.ttf")) {

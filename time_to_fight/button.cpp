@@ -1,9 +1,8 @@
 #include "button.h"
 
 
-
+//wprowadzenie obsługi przycisków
 sf::Font Button::font;
-
 Button::Button(const std::string& label, sf::Vector2f size, sf::Vector2f position) {
     shape.setSize(size);
     shape.setPosition(position);

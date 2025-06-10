@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 Map_Loader::Map_Loader() {}
+//funkcja wczytująca mapy
 void Map_Loader::loadMap(const std::string& nazwa)
 {
     tilemap.clear();
@@ -70,11 +71,13 @@ void Map_Loader::loadMap(const std::string& nazwa)
     }
     }
 }
+//funkcja rysująca mapy
 void Map_Loader::draw(sf::RenderWindow& window)
 {
     for (auto& sprite:tilemap)
         window.draw(sprite);
 }
+//funkcja sprawdzająca czy dane pole jest przechodnie
 bool Map_Loader::isWalkable(int x, int y) const
 {
     if (y < 0 || y >= mapa.size() || x < 0 || x >= mapa[0].size())

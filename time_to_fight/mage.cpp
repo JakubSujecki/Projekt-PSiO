@@ -3,6 +3,7 @@
 #include "enemy.h"
 
 Mage::Mage() : Unit(70, 24,2,0) {
+    //ładowanie tekstur
     if (!texture.loadFromFile("mage.png")) {
         std::cout << "Nie można załadować tekstury Mage!\n";
     }
@@ -35,15 +36,16 @@ Mage::Mage(int hp,int damage,int range) : Unit(hp,damage,range) {
     attackTotalFrames = 4;
 }
 Mage::~Mage() {}
-
+//sprawdzenie możliwości ataku
 bool Mage::canAttack(const Unit& target) const {
     return dynamic_cast<const Enemy*>(&target) != nullptr && isInRange(target);
 }
-
+//atak jednostki
 void Mage::attack(Unit& target) {
     if (canAttack(target)) {
         target.setHp(target.getHp() - this->damage);
     }
 }
+//sprawdzenie typu jednostki
 std::string Mage::getType() const { return "Mage"; }
 

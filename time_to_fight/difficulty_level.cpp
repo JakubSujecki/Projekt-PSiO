@@ -1,7 +1,7 @@
 #include "difficulty_level.h"
 
 Difficulty_level::Difficulty_level() {}
-
+//zmiana hp, zasięgu oraz ilości enemy zgodnie z poziomem trudności
 DifficultySettings Difficulty_level::getSettings(Difficulty level) {
     switch (level) {
     case Difficulty::Easy:
