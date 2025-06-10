@@ -51,25 +51,7 @@ Game::Game()
     createMainMenu();
     createMapAndDifficultyMenu();
     units.clear();
-    loadScores();
-/*
-    auto knight = std::make_unique<Knight>();
-    knight->setBoardPosition(sf::Vector2i(1, 1), map.getTileScaleX(), map.getTileScaleY());
-    units.push_back(std::move(knight));
-    selectedUnit = 0;
 
-    auto mage = std::make_unique<Mage>();
-    mage->setBoardPosition(sf::Vector2i(3, 3), map.getTileScaleX(), map.getTileScaleY());
-    units.push_back(std::move(mage));
-
-    auto archer = std::make_unique<Archer>();
-    archer->setBoardPosition(sf::Vector2i(5, 5), map.getTileScaleX(), map.getTileScaleY());
-    units.push_back(std::move(archer));
-
-    auto enemy = std::make_unique<Enemy>();
-    enemy->setBoardPosition(sf::Vector2i(7, 2), map.getTileScaleX(), map.getTileScaleY());
-    units.push_back(std::move(enemy));
-*/
     float statusBarY = window.getSize().y - 80;
     statusBarButtons.emplace_back("Zapisz", sf::Vector2f(130, 48), sf::Vector2f(30, statusBarY + 16));
     statusBarButtons.emplace_back("Powrot", sf::Vector2f(130, 48), sf::Vector2f(180, statusBarY + 16));
@@ -356,9 +338,6 @@ void Game::loadScores() {
                     break;
                 }
             }
-            //float deltaTime = clock.restart().asSeconds();
-            //for (auto& unit : units)
-                //unit->update(deltaTime);
 
             window.clear(sf::Color::Black);
             switch (menuState) {
@@ -876,11 +855,3 @@ void Game::loadScores() {
         backButton = Button("Powrot", sf::Vector2f(180, 50), sf::Vector2f(310, 590));
         backButton.draw(window);
     }
-
-
-
-    /*void Game::change_map(const std::string& mapa){
-        aktualna_mapa=mapa;
-        map.loadMap(mapa);
-    }
-    */
